@@ -537,6 +537,42 @@ test('an accepted file survives scheduler login failure and recovers only a prov
   }
 });
 
+test('manual Done bypasses unavailable verification and stays closed after in-flight audit updates', async () => {
+  const f = await fixture();
+  try {
+    await f.db.exec(readFileSync(new URL('../supabase/migrations/20261025010000_registration_upload_batches.sql', import.meta.url), 'utf8'));
+    await f.db.exec(`create table auto_register_cm_scheduled_items(id text primary key,submission_id text,status text,completed_at timestamptz,message text,run_id uuid)`);
+    await f.db.exec(readFileSync(new URL('../supabase/migrations/20261026060000_auto_register_cm_queue_completion.sql', import.meta.url), 'utf8'));
+    const migration = readFileSync(new URL('../supabase/migrations/20261204000000_registration_upload_manual_completion.sql', import.meta.url), 'utf8');
+    await f.db.exec(migration);
+    await f.db.exec(migration);
+    const started = await f.begin();
+    for (const state of ['UPLOADED', 'PROCESSING', 'UNKNOWN', 'FAILED']) {
+      await f.db.exec(`update registration_submissions set status='PENDING' where id='driver';
+        update registration_uploads set state='${state}',message='Verification unavailable' where submission_id='driver';
+        delete from auto_register_cm_scheduled_items;
+        insert into auto_register_cm_scheduled_items values('queue','driver','SCHEDULED',null,'Queued',null);
+        update registration_submissions set status='DONE',cargomove_upload='{"state":"SUCCESS"}' where id='driver'`);
+      const current = async () => (await f.db.query<any>(`select status,cargomove_upload,exported_at from registration_submissions where id='driver'`)).rows[0];
+      const saved = await current();
+      assert.equal(saved.status, 'DONE', state);
+      assert.equal(saved.cargomove_upload.state, state, 'Manual status never fabricates verified processing');
+      assert.equal(saved.exported_at, null);
+      assert.equal((await f.db.query<any>(`select status from auto_register_cm_scheduled_items`)).rows[0].status, 'SUCCESS', 'Manual completion stops retries');
+      await f.db.exec(`update registration_uploads set message='Late verification response' where id='${started.job.id}';
+        update auto_register_cm_scheduled_items set status='SCHEDULED'`);
+      assert.equal((await current()).status, 'DONE', 'An in-flight verification cannot reopen a manually completed submission');
+      assert.equal((await f.db.query<any>(`select status from auto_register_cm_scheduled_items`)).rows[0].status, 'SUCCESS');
+    }
+    await f.db.exec(`update registration_uploads set state='PROCESSING' where submission_id='driver'`);
+    await assert.rejects(() => f.db.exec(`update registration_submissions set data='{}' where id='driver'`), /before editing/);
+    await assert.rejects(() => f.db.exec(`delete from registration_submissions where id='driver'`), /before deleting/);
+    await f.db.exec(`update registration_submissions set status='PENDING' where id='company-registration';
+      update registration_submissions set status='PENDING' where id='driver'`);
+    await assert.rejects(() => f.db.exec(`update registration_submissions set status='DONE' where id='driver'`), /Company registration status must be Registered/);
+  } finally { await f.db.close(); }
+});
+
 test('manual completion reconciles stale scheduling and unblocks the remaining Pending workbook', async () => {
   const f = await fixture();
   try {

@@ -66,6 +66,36 @@ try {
     const modeButton=()=>page.getByRole('button',{name:/^Search mode:/});
     assert.equal(await modeButton().innerText(),'Basic Scan (Fast)');
     const initialModeWidth=(await modeButton().boundingBox())?.width;
+    const modeOptions=page.getByRole('dialog',{name:'Search mode options',exact:true});
+    for (const scale of [0.8, 1.09, 1.5]) {
+      await page.locator('main').evaluate((element, scale) => { element.classList.add('admin-shell'); element.style.setProperty('--admin-ui-scale',String(scale)); },scale);
+      await modeButton().click(); await modeOptions.waitFor();
+      const popup=await modeOptions.boundingBox(), anchor=await modeButton().boundingBox();
+      assert.ok(popup&&anchor&&popup.x>=0&&popup.x+popup.width<=width+1&&popup.y>=0&&popup.y+popup.height<=1001,`Search modes fit at scale ${scale}`);
+      assert.ok(Math.abs(popup!.x+popup!.width-(anchor!.x+anchor!.width))<10 || popup!.x<10,'Search modes align with their trigger or viewport edge');
+      await modeOptions.getByRole('radio',{name:/^Advanced Scan/}).click();
+      await modeButton().click(); await modeOptions.getByRole('radio',{name:/^Basic Scan/}).click();
+    }
+    await page.locator('main').evaluate(element=>{element.classList.remove('admin-shell');element.style.removeProperty('--admin-ui-scale');});
+    const beforeInput=page.getByRole('spinbutton',{name:'Minutes before',exact:true});
+    const afterInput=page.getByRole('spinbutton',{name:'Minutes after',exact:true});
+    await beforeInput.click();
+    await page.getByRole('dialog',{name:'Start time range picker',exact:true}).waitFor();
+    assert.equal(await beforeInput.evaluate(element=>element===document.activeElement),true,'Opening the picker preserves typing focus');
+    await beforeInput.fill('17'); assert.equal(await beforeInput.inputValue(),'17');
+    assert.equal(await page.getByRole('listbox',{name:'Minutes before',exact:true}).getByRole('option',{selected:true}).innerText(),'17');
+    await page.keyboard.press('Escape');
+    await beforeInput.fill('99'); await beforeInput.press('Tab'); assert.equal(await beforeInput.inputValue(),'60');
+    await beforeInput.fill(''); await beforeInput.press('Tab'); assert.equal(await beforeInput.inputValue(),'60');
+    await beforeInput.fill('10'); await beforeInput.press('Enter');
+    await afterInput.fill('23'); await afterInput.press('Enter'); assert.equal(await afterInput.inputValue(),'23');
+    await page.getByRole('dialog',{name:'End time range picker',exact:true}).waitFor();
+    await afterInput.fill('30'); await afterInput.press('Tab');
+    await page.keyboard.press('Escape');
+    await afterInput.click();
+    await page.getByRole('dialog',{name:'End time range picker',exact:true}).waitFor();
+    assert.equal(await afterInput.evaluate(element=>element===document.activeElement),true);
+    await page.keyboard.press('Escape');
     assert.equal(await page.getByRole('combobox',{name:'Container Type'}).inputValue(),'GP');
     await page.getByLabel('Container No.',{exact:true}).fill(unit);
     await selectEirTime(page, '2026-10-19T11:49:53');
@@ -73,17 +103,17 @@ try {
     if(width<640) {
       const eir=await page.getByRole('button',{name:'EIR time (Malaysia)',exact:true}).boundingBox();
       const type=await page.getByRole('combobox',{name:'Container Type',exact:true}).boundingBox();
-      const before=await page.getByRole('button',{name:'Start time range',exact:true}).boundingBox();
+      const before=await beforeInput.locator('..').boundingBox();
       assert.ok(eir&&type&&before&&Math.abs(eir.y-type.y)<1&&Math.abs(eir.height-type.height)<1&&Math.abs(eir.width-type.width)<1&&Math.abs(eir.width-before.width)<2,'Mobile fields align in equal columns after selecting a timestamp');
       await page.locator('.northport-search-card').screenshot({path:join(tmpdir(),`northport-mobile-form-${width}.png`)});
     }
     await page.getByRole('button',{name:'Start time range',exact:true}).click();
     const rangePicker=page.getByRole('dialog',{name:'Start time range picker',exact:true});
     const slider=rangePicker.getByRole('listbox',{name:'Minutes before',exact:true});
-    assert.equal(await slider.getByRole('option').count(),13);
-    await slider.focus();await page.keyboard.press('ArrowDown');assert.equal(await slider.getByRole('option',{selected:true}).innerText(),'15');
+    assert.equal(await slider.getByRole('option').count(),61);
+    await slider.focus();await page.keyboard.press('ArrowDown');assert.equal(await slider.getByRole('option',{selected:true}).innerText(),'11');
     await rangePicker.getByRole('button',{name:'Decrease Minutes before',exact:true}).click();assert.equal(await slider.getByRole('option',{selected:true}).innerText(),'10');
-    await slider.evaluate(element => { element.scrollTop=3*36; });
+    await slider.evaluate(element => { element.scrollTop=15*36; });
     await page.waitForFunction(() => document.querySelector('[role="listbox"][aria-label="Minutes before"] [aria-selected="true"]')?.textContent==='15');
     await slider.focus();await page.keyboard.press('Home');assert.equal(await slider.getByRole('option',{selected:true}).innerText(),'00');
     await page.keyboard.press('End');assert.equal(await slider.getByRole('option',{selected:true}).innerText(),'60');
@@ -98,7 +128,7 @@ try {
     await page.getByRole('button',{name:'End time range',exact:true}).click();
     const afterPicker=page.getByRole('dialog',{name:'End time range picker',exact:true});
     const afterWheel=afterPicker.getByRole('listbox',{name:'Minutes after',exact:true});
-    assert.deepEqual(await afterWheel.getByRole('option').allTextContents(),['00','05','10','15','20','25','30','35','40','45','50','55','60']);
+    assert.deepEqual(await afterWheel.getByRole('option').allTextContents(),Array.from({length:61},(_,index)=>String(index).padStart(2,'0')));
     assert.equal(await afterWheel.getByRole('option',{selected:true}).innerText(),'30');
     await afterWheel.focus();await page.keyboard.press('End');await page.keyboard.press('ArrowDown');
     assert.equal(await afterWheel.getByRole('option',{selected:true}).innerText(),'60');

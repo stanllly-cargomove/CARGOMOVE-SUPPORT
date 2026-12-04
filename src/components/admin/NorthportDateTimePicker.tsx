@@ -12,9 +12,10 @@ const malaysiaNow = () => {
   return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
 };
 
-function PickerPopover({ label, disabled, display, children, onOpen, wide = false, showChevron = true }: {
+function PickerPopover({ label, disabled, display, children, onOpen, wide = false, showChevron = true, input }: {
   label: string; disabled: boolean; display: React.ReactNode;
   children: (close: () => void) => React.ReactNode; onOpen?: () => void; wide?: boolean; showChevron?: boolean;
+  input?: React.ReactNode;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -24,6 +25,8 @@ function PickerPopover({ label, disabled, display, children, onOpen, wide = fals
     const onScroll = (event: Event) => {
       // Install before opening so an immediate page scroll also dismisses it.
       if (event.target instanceof Node && panel.current?.contains(event.target)) return;
+      // Focusing an editable range may scroll it into view after the popup opens.
+      if (document.activeElement instanceof HTMLInputElement && trigger.current?.parentElement?.contains(document.activeElement)) return;
       if (panel.current?.matches(':popover-open')) panel.current.hidePopover();
     };
     window.addEventListener('scroll', onScroll, true);
@@ -47,14 +50,19 @@ function PickerPopover({ label, disabled, display, children, onOpen, wide = fals
     const observer = shell ? new ResizeObserver(position) : null;
     if (shell) observer?.observe(shell);
     position(); window.addEventListener('resize', position);
-    return () => { observer?.disconnect(); window.removeEventListener('resize', position); };
-  }, [open]);
+    if (input) window.addEventListener('scroll', position, true);
+    return () => { observer?.disconnect(); window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true); };
+  }, [open, Boolean(input)]);
   const close = () => { panel.current?.hidePopover(); trigger.current?.focus(); };
-  return <>
-    <button ref={trigger} type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} disabled={disabled} className={control} onClick={() => {
+  const openFromInput = (event: React.SyntheticEvent) => {
+    if (!disabled && event.target instanceof HTMLInputElement && !panel.current?.matches(':popover-open')) panel.current?.showPopover();
+  };
+  const triggerButton = <button ref={trigger} type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} disabled={disabled} className={input ? action+' flex shrink-0 items-center gap-1 text-[11px] disabled:opacity-60' : control} onClick={() => {
       if (panel.current?.matches(':popover-open')) { close(); return; }
       onOpen?.(); panel.current?.showPopover();
-    }}>{display}{showChevron && <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-slate-400"/>}</button>
+    }}>{display}{showChevron && <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-slate-400"/>}</button>;
+  return <>
+    {input ? <div onFocusCapture={openFromInput} onClick={openFromInput} className={control.replace('px-3 py-2', 'px-2 py-0')+' flex-1 focus-within:ring-2 focus-within:ring-blue-500'}>{input}{triggerButton}</div> : triggerButton}
     <div ref={panel} popover="auto" role="dialog" aria-label={`${label} picker`} onToggle={() => setOpen(panel.current?.matches(':popover-open') ?? false)} style={{ position: 'fixed', margin: 0 }} className={'max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-xl '+(wide?'w-[520px]':'w-52')}>
       {children(close)}
     </div>
@@ -176,10 +184,18 @@ export function NorthportDateTimePicker({ value, disabled, onChange }: { value: 
 
 export function NorthportTimeRangePicker({ direction, value, disabled, onChange }: { direction: 'before'|'after'; value: number; disabled: boolean; onChange: (value: number) => void }) {
   const positionLabel = direction === 'before' ? 'Start time range' : 'End time range';
-  return <PickerPopover label={positionLabel} disabled={disabled} showChevron={false} display={<span className="flex min-w-0 flex-1 items-center justify-between gap-1"><span className="font-semibold tabular-nums">{value}</span><span className="text-[11px] text-slate-500">min</span></span>}>
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft !== null && draft.trim() !== '' && Number.isFinite(Number(draft))) onChange(Math.max(0, Math.min(60, Math.round(Number(draft)))));
+    setDraft(null);
+  };
+  return <PickerPopover label={positionLabel} disabled={disabled} onOpen={commit} display={<><span>min</span><ChevronDown aria-hidden="true" className="h-3 w-3"/></>} showChevron={false} input={<input type="number" inputMode="numeric" aria-label={direction === 'before' ? 'Minutes before' : 'Minutes after'} min={0} max={60} step={1} disabled={disabled} value={draft ?? value} onChange={event => {
+    const next = event.target.value; setDraft(next);
+    if (next !== '' && Number.isInteger(Number(next)) && Number(next) >= 0 && Number(next) <= 60) onChange(Number(next));
+  }} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commit(); } }} className="min-h-10 w-full min-w-0 bg-transparent pl-1 font-semibold tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-60"/>}>
     {close => <>
       <div className="flex h-[260px] flex-col">
-        <div className="mx-auto min-h-0 w-24 flex-1"><ScrollColumn label={direction === 'before' ? 'Minutes before' : 'Minutes after'} value={value} min={0} max={60} step={5} loop={false} onChange={onChange}/></div>
+        <div className="mx-auto min-h-0 w-24 flex-1"><ScrollColumn label={direction === 'before' ? 'Minutes before' : 'Minutes after'} value={value} min={0} max={60} loop={false} onChange={onChange}/></div>
       </div>
       <button type="button" className="mt-4 w-full rounded-lg bg-blue-600 py-2.5 font-semibold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" onClick={close}>Done</button>
     </>}

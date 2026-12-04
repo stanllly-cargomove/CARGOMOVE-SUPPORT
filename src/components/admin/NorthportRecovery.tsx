@@ -37,16 +37,26 @@ function SearchModeButton({ mode, disabled, onChange }: { mode: SearchMode; disa
   const [open, setOpen] = useState(false);
   const option = NORTHPORT_SEARCH_MODES.find(item => item.value === mode)!;
   useEffect(() => { if (disabled) menuRef.current?.hidePopover(); }, [disabled]);
+  useEffect(() => {
+    if (!open) return;
+    const place = () => {
+      if (menuRef.current && buttonRef.current && menuRef.current.matches(':popover-open')) placeRecordActions(menuRef.current, buttonRef.current);
+    };
+    const observer = new ResizeObserver(place);
+    if (menuRef.current) observer.observe(menuRef.current);
+    const shell = menuRef.current?.closest('.admin-shell');
+    if (shell) observer.observe(shell);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => { observer.disconnect(); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
+  }, [open]);
   return <>
     <button ref={buttonRef} type="button" disabled={disabled} aria-label={`Search mode: ${option.label}`} aria-haspopup="dialog" aria-expanded={open} className={secondaryClass+' min-h-9 w-[240px] max-w-full justify-between gap-2 px-3 py-1.5'} onClick={() => {
       const menu = menuRef.current; const button = buttonRef.current; if (!menu || !button) return;
       if (menu.matches(':popover-open')) { menu.hidePopover(); return; }
-      const rect = button.getBoundingClientRect();
-      menu.style.left = Math.max(8, Math.min(rect.right-320, window.innerWidth-328))+'px';
-      menu.style.top = Math.max(8, rect.bottom+280>window.innerHeight ? rect.top-280 : rect.bottom+6)+'px';
-      menu.showPopover(); menu.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+      menu.showPopover(); placeRecordActions(menu, button); menu.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus({preventScroll:true});
     }}><span className="flex min-w-0 items-center gap-2"><SearchModeIcon mode={mode} className="h-3.5 w-3.5 shrink-0 text-blue-600"/><span className="truncate">{option.label}</span></span><ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0"/></button>
-    <div ref={menuRef} popover="auto" role="dialog" aria-label="Search mode options" onToggle={() => setOpen(menuRef.current?.matches(':popover-open')??false)} style={{position:'fixed',margin:0}} className="w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-700 shadow-xl">
+    <div ref={menuRef} popover="auto" role="dialog" aria-label="Search mode options" onToggle={() => setOpen(menuRef.current?.matches(':popover-open')??false)} style={{position:'fixed',margin:0}} className="max-h-[calc(100dvh-1rem)] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-700 shadow-xl">
       <p className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Search mode</p>
       <div role="radiogroup" aria-label="Choose search mode" onKeyDown={event=>{
         const index=NORTHPORT_SEARCH_MODES.findIndex(item=>item.value===mode);

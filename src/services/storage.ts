@@ -1236,9 +1236,8 @@ export function saveUserRegistration(
 function applySubmissionStatus(sub: RegistrationSubmission, status: SubmissionStatus, notes?: string) {
   const companyBlockReason = status === 'DONE' ? assetCompanyBlockReason(sub, getCompanyById(sub.company_id), getSubmissions()) : null;
   if (companyBlockReason) throw new Error(companyBlockReason);
-  if (status === 'DONE' && sub.cargomove_upload && sub.cargomove_upload.state !== 'SUCCESS') {
-    throw new Error('Verify CargoMove processing before marking this registration Done.');
-  }
+  // An administrator can confirm completion manually when CargoMove verification
+  // is unavailable. Keep the upload summary as the actual verification result.
   sub.status = status;
   if (status !== 'REJECTED') {
     sub.rejection_reason = null;

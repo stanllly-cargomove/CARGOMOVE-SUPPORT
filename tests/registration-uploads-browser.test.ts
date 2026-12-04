@@ -3,7 +3,50 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import * as XLSX from 'xlsx';
+import { build } from 'esbuild';
 import { uploadWorkbook, verifyWorkbook } from '../server-handlers/registration-uploads/automation.js';
+
+test('admin storage persists manual Done while keeping the unverified CargoMove summary', async () => {
+  const bundle = await build({ stdin: { resolveDir: process.cwd(), contents: `
+    import {updateSubmissionStatusPersisted,startProtectedStorageSync} from './src/services/storage';
+    window.markDone = () => updateSubmissionStatusPersisted('asset', 'DONE');
+    startProtectedStorageSync();
+  ` }, bundle: true, write: false, format: 'iife', platform: 'browser' });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage();
+    const writes: any[] = [];
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      assert.equal(url.origin, 'http://manual-completion.test');
+      if (url.pathname === '/api/snapshot') return route.fulfill({ json: { companies: [], submissions: [], ports: [], depots: [], userRegistrations: [], guideline: null } });
+      if (url.pathname === '/api/external-user-access') return route.fulfill({ json: { users: [] } });
+      if (url.pathname === '/api/data/registration_submissions') {
+        const row = route.request().postDataJSON(); writes.push(row);
+        return route.fulfill({ json: row });
+      }
+      assert.equal(url.pathname, '/');
+      return route.fulfill({ contentType: 'text/html', body: `<script>${bundle.outputFiles[0].text}</script>` });
+    });
+    await page.goto('http://manual-completion.test');
+    await page.waitForFunction(() => localStorage.getItem('port_reg_companies_v1') !== null);
+    for (const state of ['UPLOADED', 'PROCESSING', 'UNKNOWN', 'FAILED']) {
+      const saved = await page.evaluate(async state => {
+        localStorage.setItem('port_reg_initialized_v1', 'true');
+        localStorage.setItem('port_reg_companies_v1', JSON.stringify([{ id: 'company', registration_status: 'DONE' }]));
+        localStorage.setItem('port_reg_submissions_v1', JSON.stringify([{ id: 'asset', registration_type: 'VEHICLE',
+          company_id: 'company', status: 'PENDING', data: {}, cargomove_upload: { id: 'upload', state } }]));
+        await (window as any).markDone();
+        return JSON.parse(localStorage.getItem('port_reg_submissions_v1')!)[0];
+      }, state);
+      assert.equal(saved.status, 'DONE');
+      assert.equal(saved.cargomove_upload.state, state);
+      assert.equal(writes.at(-1).status, 'DONE');
+      assert.equal(writes.at(-1).cargomove_upload.state, state);
+    }
+    assert.equal(writes.length, 4);
+  } finally { await browser.close(); }
+});
 
 test('verification budget includes browser startup and closes a browser that launches after expiry', async () => {
   let resolveLaunch!: (browser: any) => void;
