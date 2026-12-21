@@ -24,6 +24,7 @@ import { QueueCompanyName } from './QueueCompanyName';
 import { assetCompanyBlockReason, COMPANY_REGISTRATION_REQUIRED } from '../../../shared/registration-eligibility';
 import { CargoMoveIdBadge, StatusBadge } from '../common/Badge';
 import { SubmissionDetailModal } from './SubmissionDetailModal';
+import { RegistrationEditDialog } from './RegistrationEditDialog';
 import { AssignIdModal } from './AssignIdModal';
 import { RichTextEmailEditor } from './RichTextEmailEditor';
 import { PdfAttachmentIcon } from './PdfAttachmentIcon';
@@ -36,6 +37,7 @@ import {
   Trash2,
   Key,
   MoreVertical,
+  Pencil,
   Mail,
   X,
   RotateCcw,
@@ -428,6 +430,7 @@ export function SubmissionsList({ status, initialType = 'COMPANY', refreshVersio
 
   // Modals
   const [activeSubmission, setActiveSubmission] = useState<RegistrationSubmission | null>(null);
+  const [editingSubmission, setEditingSubmission] = useState<{ submission: RegistrationSubmission; company?: Company } | null>(null);
   const [assignIdCompany, setAssignIdCompany] = useState<Company | null>(null);
   const [revertConfirmation, setRevertConfirmation] = useState<RegistrationSubmission | null>(null);
   const [reverting, setReverting] = useState(false);
@@ -1588,6 +1591,9 @@ export function SubmissionsList({ status, initialType = 'COMPANY', refreshVersio
             </button>
             {menuSubmission.status === 'PENDING' && (
               <>
+                <button role="menuitem" type="button" onClick={() => { setEditingSubmission({ submission: menuSubmission, company: menuCompany }); setOpenActionMenu(null); }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                  <Pencil aria-hidden="true" className="h-3.5 w-3.5" /> Edit
+                </button>
                 <button role="menuitem" type="button" onClick={() => void startCodeFlow(menuSubmission, 'DONE')} disabled={savingCode || !!menuCompanyBlockReason} title={menuCompanyBlockReason || undefined} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"><CircleCheck className="h-3.5 w-3.5" />{menuSubmission.cargomove_upload?.state === 'SUCCESS' ? 'Preview Email' : 'Register'}</button>
                 <button role="menuitem" type="button" onClick={() => void startCodeFlow(menuSubmission, 'REJECTED')} disabled={savingCode} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"><CircleX className="h-3.5 w-3.5" />Reject</button>
               </>
@@ -1610,6 +1616,10 @@ export function SubmissionsList({ status, initialType = 'COMPANY', refreshVersio
       )}
 
       {/* Submission Detail Modal */}
+      {editingSubmission && <RegistrationEditDialog {...editingSubmission} onClose={() => setEditingSubmission(null)} onSaved={() => {
+        setEditingSubmission(null);
+        notifySuccess('Registration details saved.');
+      }} />}
       {registrationProgress.active && createPortal(
         <RegistrationProgressModal progress={registrationProgress} onProceed={finishRegistrationProgress} />,
         document.body,

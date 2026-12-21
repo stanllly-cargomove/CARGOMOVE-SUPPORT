@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Loader2, Search, X } from 'lucide-react';
 import { normalizeContainerNumber, validContainerNumber } from '../../../shared/np-query';
 import type { WestportDetailSection, WestportQueryResult } from '../../../shared/westport-query';
@@ -13,11 +13,11 @@ import { WestportQueryDetails } from './WestportQueryDetails';
 const inputClass = 'min-h-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:opacity-60';
 const buttonClass = 'inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50';
 
-export function WestportQuery({ onBusyChange }: { onBusyChange: (busy: boolean) => void }) {
+export function WestportQuery({ portSelect, onBusyChange }: { portSelect: ReactNode; onBusyChange: (busy: boolean) => void }) {
   const [containerNumber, setContainerNumber] = useState('');
   const [result, setResult] = useState<WestportQueryResult | null>(null);
   const [loading, setLoading] = useState(false), [exporting, setExporting] = useState(false), [error, setError] = useState('');
-  const [queryError, setQueryError] = useState('');
+  const [queryError, setQueryError] = useState<{ containerNumber: string; message: string } | null>(null);
   const [filter, setFilter] = useState(''), [pageSize, setPageSize] = useState(2), [page, setPage] = useState(1);
   const [sort, setSort] = useState<{ column: number; direction: 1 | -1 } | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -74,10 +74,10 @@ export function WestportQuery({ onBusyChange }: { onBusyChange: (busy: boolean) 
     }
   }
 
-  async function search() {
+  async function search(value = containerNumber) {
     if (request.current || detailRequest.current || exporting) return;
-    const normalized = normalizeContainerNumber(containerNumber);
-    setContainerNumber(normalized); setError(''); setQueryError('');
+    const normalized = normalizeContainerNumber(value);
+    setContainerNumber(normalized); setError(''); setQueryError(null);
     if (!validContainerNumber(normalized)) { setError('Enter four letters (ending U, J or Z) followed by seven digits, e.g. ABCU1234567.'); return; }
     if (result?.containerNumber !== normalized) setResult(null);
     const controller = new AbortController(); request.current = controller; setLoading(true);
@@ -93,14 +93,17 @@ export function WestportQuery({ onBusyChange }: { onBusyChange: (busy: boolean) 
       if (request.current !== controller) return;
       setResult(body); setFilter(''); setSort(null); setPage(1); setSelectedIndex(null); setDetailCache({});
     } catch (failure) {
-      if (request.current === controller) setQueryError(controller.signal.aborted ? 'The query timed out. Please try again.' : failure instanceof Error ? failure.message : 'Unable to query Westport. Please try again.');
+      if (request.current === controller) setQueryError({
+        containerNumber: normalized,
+        message: controller.signal.aborted ? 'The query timed out. Please try again.' : failure instanceof Error ? failure.message : 'Unable to query Westport. Please try again.',
+      });
     } finally {
       window.clearTimeout(timer);
       if (request.current === controller) { request.current = null; setLoading(false); }
     }
   }
   function reset() {
-    setContainerNumber(''); setResult(null); setError(''); setQueryError(''); setFilter(''); setSort(null); setPage(1); setSelectedIndex(null); setDetailCache({});
+    setContainerNumber(''); setResult(null); setError(''); setQueryError(null); setFilter(''); setSort(null); setPage(1); setSelectedIndex(null); setDetailCache({});
     document.getElementById('westport-container-number')?.focus();
   }
   async function download(format: 'csv' | 'xlsx' | 'pdf') {
@@ -121,6 +124,7 @@ export function WestportQuery({ onBusyChange }: { onBusyChange: (busy: boolean) 
           {(containerNumber || result || error) && <button type="button" aria-label="Clear / Reset" title="Clear / Reset" disabled={busy} onClick={reset} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600 hover:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:opacity-50"><X aria-hidden="true" className="h-3.5 w-3.5" /></button>}
           <button type="submit" disabled={busy} aria-busy={loading} className="relative inline-flex h-8 w-24 shrink-0 items-center justify-center rounded-lg bg-sky-600 text-sm font-semibold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"><Loader2 aria-hidden="true" className={`absolute left-2 h-3.5 w-3.5 ${loading ? 'animate-spin' : 'invisible'}`} />Search</button>
         </div>
+        {portSelect}
         <div className="flex max-w-full flex-wrap items-center gap-2">
           {([{ format: 'csv', label: 'CSV', color: '#00b9bd' }, { format: 'xlsx', label: 'Excel', color: '#1fbd3a' }, { format: 'pdf', label: 'PDF', color: '#ec008c' }] as const).map(({ format, label, color }) => <button key={format} type="button" aria-label={label} title={`Download ${label}`} disabled={busy || !filtered.length} onClick={() => void download(format)} style={{ backgroundColor: color, color }} className="inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-lg transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"><NpExportIcon format={format} /></button>)}
         </div>
@@ -128,8 +132,9 @@ export function WestportQuery({ onBusyChange }: { onBusyChange: (busy: boolean) 
       {loading && <span role="status" className="sr-only">Retrieving records from Westport…</span>}
       {error && <p id="westport-query-error" role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}{result ? ' Showing the last successful query below.' : ''}</p>}
     </section>
-    {!result && !loading && !queryError && <section aria-label="Container query prompt" className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center"><img src={westportLogo} alt="Westport logo" className="h-14 w-44 object-contain" /><h3 className="mt-4 text-sm font-semibold text-slate-700">Search a container to view its movements</h3><p className="mt-1 text-xs text-slate-500">Read-only enquiry using the company’s Westports account.</p></section>}
-    {queryError && <ContainerQueryError id="westport-query-failure" port="Westport" message={queryError} hasResults={!!result} disabled={busy} onRetry={() => void search()} />}
+    {!result && !loading && !queryError && <section aria-label="Container query prompt" className="flex min-h-(--port-panel-min-height) flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center"><img src={westportLogo} alt="Westport logo" className="h-14 w-44 object-contain" /><h3 className="mt-4 text-sm font-semibold text-slate-700">Search a container to view its movements</h3><p className="mt-1 text-xs text-slate-500">Read-only enquiry using the company’s Westports account.</p></section>}
+    {queryError && <ContainerQueryError id="westport-query-failure" port="Westport" {...queryError} hasResults={!!result} disabled={busy}
+      onRetry={() => void search(queryError.containerNumber)} onEdit={() => document.getElementById('westport-container-number')?.focus()} />}
     {result && <section aria-labelledby="westport-movement-title" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div className="space-y-3 p-4 sm:p-5"><div><h3 id="westport-movement-title" className="text-sm font-bold text-slate-900">Container Movement <span className="ml-1 text-xs font-normal text-slate-500">({result.totalMovements})</span></h3><p className="mt-1 text-[11px] text-slate-500">{result.containerNumber} · Updated {new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Kuala_Lumpur' }).format(new Date(result.queriedAt))} MYT</p><p className="mt-1 text-[11px] text-slate-500">Westports source order.</p></div>
         <input aria-label="Filter movements" placeholder="Filter movement records…" value={filter} onChange={event => { setFilter(event.target.value); setPage(1); setSelectedIndex(null); }} className={inputClass + ' w-full'} />

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Loader2, Search, X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Loader2, Search, X } from 'lucide-react';
 import { formatNpDate, formatNpWeight, normalizeContainerNumber, npShipping, validContainerNumber, type NpMovement, type NpQueryResult } from '../../../shared/np-query';
 import { exportNpMovements } from '../../services/npQuery';
 import { NpQueryDetails } from './NpQueryDetails';
@@ -15,10 +15,10 @@ import kuantanIcon from '../../assets/ports/kuantan-icon.png';
 import penangIcon from '../../assets/ports/penang-icon.png';
 
 const ports = [
-  { id: 'northport', name: 'Northport', logo: northportLogo, icon: northportLogo },
-  { id: 'westport', name: 'Westport', logo: westportLogo, icon: westportLogo },
-  { id: 'kuantan', name: 'Kuantan Port', logo: kuantanLogo, icon: kuantanIcon },
-  { id: 'penang', name: 'Penang Port', logo: penangLogo, icon: penangIcon },
+  { id: 'northport', name: 'Northport', logo: northportLogo, icon: northportLogo, supported: true },
+  { id: 'westport', name: 'Westport', logo: westportLogo, icon: westportLogo, supported: true },
+  { id: 'kuantan', name: 'Kuantan Port', logo: kuantanLogo, icon: kuantanIcon, supported: false },
+  { id: 'penang', name: 'Penang Port', logo: penangLogo, icon: penangIcon, supported: false },
 ] as const;
 type PortId = typeof ports[number]['id'];
 
@@ -37,27 +37,32 @@ function compareDecimal(a: string, b: string) {
   return ia.length - ib.length || ia.localeCompare(ib) || af.padEnd(Math.max(af.length, bf.length), '0').localeCompare(bf.padEnd(Math.max(af.length, bf.length), '0'));
 }
 export function NpQuery() {
-  const [portId, setPortId] = useState<PortId>('northport');
-  const port = ports.find(option => option.id === portId)!;
+  const [portId, setPortId] = useState<PortId | ''>('');
+  const port = ports.find(option => option.id === portId);
   const available = portId === 'northport';
-  const supported = available || portId === 'westport';
   const [westportBusy, setWestportBusy] = useState(false);
   const [containerNumber, setContainerNumber] = useState('');
   const [result, setResult] = useState<NpQueryResult | null>(null);
   const [expandedSourceIndex, setExpandedSourceIndex] = useState<number | null>(null);
   const [loading, setLoading] = useState(false), [error, setError] = useState('');
-  const [queryError, setQueryError] = useState('');
+  const [queryError, setQueryError] = useState<{ containerNumber: string; message: string } | null>(null);
   const [filter, setFilter] = useState(''), [category, setCategory] = useState('All');
   const [sort, setSort] = useState<{ column: SortColumn; direction: 1 | -1 } | null>(null);
   const [pageSize, setPageSize] = useState(10), [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
   const detailsRef = useRef<HTMLDivElement>(null);
+  const portFocusTarget = useRef<string | null>(null);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => { request.current?.abort(); request.current = null; }, []);
+  useLayoutEffect(() => {
+    if (!portFocusTarget.current) return;
+    document.getElementById(portFocusTarget.current)?.focus();
+    portFocusTarget.current = null;
+  }, [portId]);
 
   async function search(value: string) {
     if (request.current || !available) return;
-    const normalized = normalizeContainerNumber(value); setContainerNumber(normalized); setError(''); setQueryError('');
+    const normalized = normalizeContainerNumber(value); setContainerNumber(normalized); setError(''); setQueryError(null);
     if (!validContainerNumber(normalized)) { setError('Enter four letters (ending U, J or Z) followed by seven digits, e.g. SYLU5004458.'); return; }
     if (result?.containerNumber !== normalized) setResult(null);
     const controller = new AbortController(); request.current = controller; setLoading(true);
@@ -76,7 +81,10 @@ export function NpQuery() {
       if (request.current !== controller) return;
       setResult(body); setExpandedSourceIndex(null); setFilter(''); setCategory('All'); setSort(null); setPage(1);
     } catch (error) {
-      if (request.current === controller) setQueryError(controller.signal.aborted ? 'The query timed out. Please try again.' : error instanceof Error ? error.message : 'Unable to query Northport. Please try again.');
+      if (request.current === controller) setQueryError({
+        containerNumber: normalized,
+        message: controller.signal.aborted ? 'The query timed out. Please try again.' : error instanceof Error ? error.message : 'Unable to query Northport. Please try again.',
+      });
     } finally {
       window.clearTimeout(timer);
       if (request.current === controller) { request.current = null; setLoading(false); }
@@ -115,19 +123,35 @@ export function NpQuery() {
     catch { setError('Unable to export movements. Please try again.'); }
     finally { setExporting(false); }
   }
-  function reset(focusInput = true) { setContainerNumber(''); setResult(null); setExpandedSourceIndex(null); setError(''); setQueryError(''); setFilter(''); setCategory('All'); setSort(null); setPage(1); if (focusInput) document.getElementById('np-container-number')?.focus(); }
-  return <div className="w-full min-w-0 space-y-4 pb-6">
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0 basis-[240px] flex-1"><h2 className="text-xl font-bold tracking-tight text-slate-900">Container Query</h2><p className="mt-1 text-xs text-slate-500">Search container records and view Import/Export movement history by port.</p></div>
-      <div className="flex shrink-0 items-center gap-3">
-        <div><label htmlFor="container-query-port" className="sr-only">Port</label><select id="container-query-port" value={portId} disabled={loading || exporting || westportBusy} onChange={event => { reset(false); setPortId(event.target.value as PortId); }} className={inputClass}>{ports.map(option => <option key={option.id} value={option.id}>{option.name}{option.id !== 'northport' && option.id !== 'westport' ? ' — Coming soon' : ''}</option>)}</select></div>
-        <div role="img" aria-label={`${port.name}: ${supported ? 'Queries available' : 'Coming soon'}`} title={`${port.name} · ${supported ? 'Queries available' : 'Coming soon'}`} className="relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-transform hover:-translate-y-0.5">
-          <img src={port.icon} alt="" className="h-9 w-9 object-contain" />
-          <span aria-hidden="true" className={`pointer-events-none absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-white shadow-sm ${supported ? 'bg-emerald-500' : 'bg-amber-400'}`} />
-        </div>
-      </div>
-    </div>
-    {portId === 'westport' ? <WestportQuery onBusyChange={setWestportBusy} /> : <><section aria-label="Container search">
+  function reset(focusInput = true) { setContainerNumber(''); setResult(null); setExpandedSourceIndex(null); setError(''); setQueryError(null); setFilter(''); setCategory('All'); setSort(null); setPage(1); if (focusInput) document.getElementById('np-container-number')?.focus(); }
+  const portSelectionDisabled = loading || exporting || westportBusy;
+  function selectPort(next: PortId | '', focusId = 'container-query-port') {
+    if (portSelectionDisabled || next === portId) return;
+    reset(false);
+    portFocusTarget.current = focusId;
+    setPortId(next);
+  }
+
+  const portSelect = <div className="min-w-0">
+    <label htmlFor="container-query-port" className="sr-only">Port</label>
+    <select id="container-query-port" value={portId} disabled={portSelectionDisabled}
+      onChange={event => selectPort(event.target.value as PortId | '')}
+      className={inputClass + ' h-11 w-36 border-slate-300 text-slate-800 shadow-sm sm:w-40'}>
+      <option value="">Select port</option>
+      {ports.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+    </select>
+  </div>;
+
+  return <div className="w-full min-w-0 space-y-4 pb-6 [--port-panel-min-height:300px]">
+    <header className="flex items-start justify-between gap-3">
+      <div className="min-w-0"><h2 className="text-xl font-bold tracking-tight text-slate-900">Container Query</h2><p className="mt-1 text-xs text-slate-500">Search container records and view Import/Export movement history by port.</p></div>
+      {port && <div role="img" aria-label={`${port.name}: ${port.supported ? 'Queries available' : 'Coming soon'}`} title={`${port.name} · ${port.supported ? 'Queries available' : 'Coming soon'}`}
+        className="relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm">
+        <img src={port.icon} alt="" className="h-9 w-9 object-contain" />
+        <span aria-hidden="true" className={`pointer-events-none absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-white shadow-sm ${port.supported ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+      </div>}
+    </header>
+    {portId === 'westport' ? <WestportQuery portSelect={portSelect} onBusyChange={setWestportBusy} /> : <><section aria-label="Container search">
       <form onSubmit={event => { event.preventDefault(); void search(containerNumber); }} className="flex flex-wrap items-center gap-2">
         <div className="flex h-11 min-w-0 basis-[240px] flex-1 items-center gap-2 rounded-xl border border-slate-300 bg-white pl-3 pr-[5px] shadow-sm focus-within:ring-2 focus-within:ring-sky-300">
           <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-700" />
@@ -136,6 +160,7 @@ export function NpQuery() {
           {(containerNumber || result || error) && <button type="button" aria-label="Clear / Reset" title="Clear / Reset" disabled={loading || !available} onClick={() => reset()} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600 transition-colors hover:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:cursor-not-allowed disabled:opacity-50"><X aria-hidden="true" className="h-3.5 w-3.5" /></button>}
           <button type="submit" disabled={loading || !available} aria-busy={loading} className="relative inline-flex h-8 w-24 shrink-0 items-center justify-center rounded-lg bg-sky-600 text-sm font-semibold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"><Loader2 aria-hidden="true" className={`absolute left-2 h-3.5 w-3.5 ${loading ? 'animate-spin' : 'invisible'}`} />Search</button>
         </div>
+        {portSelect}
         <div className="flex max-w-full flex-wrap items-center gap-2">
           {([{ format: 'csv', label: 'CSV', color: '#00b9bd' }, { format: 'xlsx', label: 'Excel', color: '#1fbd3a' }, { format: 'pdf', label: 'PDF', color: '#ec008c' }] as const).map(({ format, label, color }) =>
             <button key={format} type="button" aria-label={label} title={`Download ${label}`} disabled={!available || loading || !filtered.length || exporting} onClick={() => void download(format)} className={exportButton} style={{ backgroundColor: color, color }}><NpExportIcon format={format} /></button>)}
@@ -144,8 +169,23 @@ export function NpQuery() {
       {loading && <span role="status" className="sr-only">Retrieving records from Northport…</span>}
       {error && <p id="np-query-error" role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}{result ? ' Showing the last successful query below.' : ''}</p>}
     </section>
-    {!result && !loading && !queryError && <section aria-label={available ? 'Container query prompt' : `${port.name} coming soon`} className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center"><img src={port.logo} alt={`${port.name} logo`} className="h-14 w-44 object-contain" /><h3 className="mt-4 text-sm font-semibold text-slate-700">{available ? 'Search a container to view its movements' : `${port.name} queries are coming soon`}</h3>{available && <p className="mt-1 text-xs text-slate-500">Read-only enquiry using Northport’s public records.</p>}</section>}
-    {queryError && <ContainerQueryError id="np-query-failure" port="Northport" message={queryError} hasResults={!!result} disabled={loading || exporting} onRetry={() => void search(containerNumber)} />}
+    {!port && <section aria-labelledby="container-query-port-title" className="flex min-h-(--port-panel-min-height) flex-col justify-center rounded-xl border border-slate-200 bg-white px-4 py-4 sm:px-8 sm:py-5">
+      <h3 id="container-query-port-title" className="mb-3 text-center text-base font-semibold text-slate-900">Select a port</h3>
+      <div className="mx-auto grid w-full max-w-xl grid-cols-4 gap-1.5 sm:gap-3">
+        {ports.map(option => <button key={option.id} type="button"
+          onClick={() => selectPort(option.id, option.supported ? `${option.id === 'northport' ? 'np' : 'westport'}-container-number` : undefined)}
+          className="relative isolate flex min-w-0 flex-col items-center rounded-lg border border-slate-200 bg-slate-50 px-1 py-2 text-center hover:z-10 hover:border-slate-400 hover:bg-white hover:shadow-lg focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 motion-safe:transition-[background-color,border-color,box-shadow,scale] motion-safe:hover:scale-105 sm:px-2.5 sm:py-3">
+          <span className="flex h-9 w-full items-center justify-center sm:h-14"><img src={option.logo} alt="" className="h-full w-full max-w-28 object-contain mix-blend-multiply" /></span>
+          <span className="mt-2 inline-flex items-center justify-center gap-1 break-words text-[11px] font-semibold leading-tight text-slate-800 sm:text-xs">
+            {option.name}<ArrowRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 lg:block" />
+          </span>
+          {!option.supported && <span className="mt-1 text-[10px] leading-tight text-slate-600 sm:text-xs">Coming soon</span>}
+        </button>)}
+      </div>
+    </section>}
+    {port && !result && !loading && !queryError && <section aria-label={available ? 'Container query prompt' : `${port.name} coming soon`} className="flex min-h-(--port-panel-min-height) flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-5 py-16 text-center"><img src={port.logo} alt={`${port.name} logo`} className="h-14 w-44 object-contain" /><h3 className="mt-4 text-sm font-semibold text-slate-700">{available ? 'Search a container to view its movements' : `${port.name} queries are coming soon`}</h3>{available && <p className="mt-1 text-xs text-slate-500">Read-only enquiry using Northport’s public records.</p>}</section>}
+    {queryError && <ContainerQueryError id="np-query-failure" port="Northport" {...queryError} hasResults={!!result} disabled={loading || exporting}
+      onRetry={() => void search(queryError.containerNumber)} onEdit={() => document.getElementById('np-container-number')?.focus()} />}
     {available && result && <>
       <section aria-labelledby="np-movement-title" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="space-y-3 p-4 sm:p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 id="np-movement-title" className="text-sm font-bold text-slate-900">Container Movement <span className="ml-1 text-xs font-normal text-slate-500">({result.totalMovements})</span></h3><p className="mt-1 text-[11px] text-slate-500">{result.containerNumber} {'\u00b7'} <span data-np-query-updated>Updated {new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Kuala_Lumpur' }).format(new Date(result.queriedAt))} MYT</span></p></div></div>

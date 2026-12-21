@@ -6,6 +6,7 @@ export class NpQueryError extends Error {
 }
 const labelKey = (value: string) => value.replace(/\s+/g, '').toLowerCase();
 const fieldMap = new Map(Object.entries(NP_FIELDS).map(([field, label]) => [labelKey(label), field as NpField]));
+const movementClasses = new Set(['div_query_outputCont', 'div_query_output']);
 for (const label of ['Full/Empty', 'Full Empty', 'Full or Empty']) fieldMap.set(labelKey(label), 'fullEmpty');
 const clean = (value: string): string | null => {
   const text = value.replace(/\u00a0/g, ' ').trim();
@@ -14,7 +15,7 @@ const clean = (value: string): string | null => {
 
 export function parseNpHtml(html: string, containerNumber: string): NpMovement[] {
   const document = parseDocument(html, { decodeEntities: true });
-  const blocks = DomUtils.findAll(node => node.name === 'div' && (node.attribs.class || '').split(/\s+/).includes('div_query_output'), document.children);
+  const blocks = DomUtils.findAll(node => node.name === 'div' && (node.attribs.class || '').split(/\s+/).some(className => movementClasses.has(className)), document.children);
   if (!blocks.length) {
     const text = DomUtils.textContent(document).replace(/\s+/g, ' ').trim();
     if (/\bno (?:record|records|result|results|data)(?:\s+(?:was|were|is))?\s*(?:found|available)\b|^no (?:records?|results?|data)[.!]?$|\bcontainer\b.{0,60}\bnot found\b/i.test(text)) {

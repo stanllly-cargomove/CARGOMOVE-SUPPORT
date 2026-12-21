@@ -97,6 +97,7 @@ export interface RegistrationSubmission {
   rejection_reason?: RejectionReason | null;
   rejection_detail?: string | null;
   submitted_at: string;
+  updated_at?: string;
   submitted_by_name: string;
   submitted_by_email: string;
   submitted_by_mobile: string;

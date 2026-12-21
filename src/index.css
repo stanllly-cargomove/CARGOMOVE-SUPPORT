@@ -827,12 +827,7 @@ code, kbd, samp, pre {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
-@keyframes container-query-scan {
-  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
-  50% { transform: translate(-8px, -4px) rotate(5deg); }
-}
 .container-query-float { animation: container-query-float 3s ease-in-out 3; }
-.container-query-scan { animation: container-query-scan 3s ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) {
-  .container-query-float, .container-query-scan { animation: none; }
+  .container-query-float { animation: none; }
 }

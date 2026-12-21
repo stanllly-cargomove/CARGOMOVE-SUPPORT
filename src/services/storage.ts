@@ -1158,6 +1158,36 @@ export function cacheSavedRegistration(company: Company | null, submission: Regi
   notifyListeners();
 }
 
+export async function saveRegistrationDetails(
+  submission: RegistrationSubmission,
+  rows: Record<string, string>[],
+  cargoMoveId?: { companyId: string; companyUpdatedAt: string; value: string },
+): Promise<void> {
+  if (remoteSyncInFlight) await remoteSyncInFlight;
+  const response = await fetch('/api/registration-edit', {
+    method: 'PATCH',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'x-cargomove-confirm': 'edit-registration' },
+    body: JSON.stringify({ id: submission.id, updatedAt: submission.updated_at, rows, cargoMoveId }),
+  });
+  const body = await response.json().catch(() => null);
+  const saved: RegistrationSubmission | undefined = cargoMoveId ? body?.submission : body;
+  if (!response.ok || saved?.id !== submission.id || (cargoMoveId && body.company?.id !== cargoMoveId.companyId)) {
+    throw new Error(body?.error || 'Unable to save the registration. Try again.');
+  }
+  if (remoteSyncInFlight) await remoteSyncInFlight.catch(() => {});
+  if (!protectedDataEnabled) return;
+  const current = getSubmissionById(submission.id);
+  const newest = current?.updated_at && Date.parse(current.updated_at) > Date.parse(saved.updated_at) ? current : saved;
+  let company: Company | null = null;
+  if (cargoMoveId) {
+    const { details, ...master } = body.company;
+    const cached = getCompanyById(master.id);
+    if (!cached || Date.parse(cached.updated_at) <= Date.parse(master.updated_at)) company = { ...details, ...master };
+  }
+  cacheSavedRegistration(company, newest);
+}
+
 /**
  * Resolve the Company Master record behind a queue item. Legacy submissions may
  * not have a company_id, so link a matching master record or create one from

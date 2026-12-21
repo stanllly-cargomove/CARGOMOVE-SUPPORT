@@ -109,14 +109,46 @@ try {
     }
     await nav('Container Query');
     await page.getByRole('heading', { name: 'Container Query', exact: true }).waitFor();
-    const portSelect = page.getByRole('combobox', { name: 'Port', exact: true });
-    assert.equal(await portSelect.inputValue(), 'northport', 'Northport is selected by default');
+    const searchRegion = page.getByRole('region', { name: 'Container search', exact: true });
+    const portSelect = searchRegion.getByRole('combobox', { name: 'Port', exact: true });
+    const chooser = page.getByRole('region', { name: 'Select a port', exact: true });
+    assert.equal(await portSelect.inputValue(), '', 'Select port is the default');
+    assert.equal(await searchRegion.getByRole('button', { name: 'Search', exact: true }).isDisabled(), true);
+    assert.equal(await chooser.getByRole('button').count(), 4);
+    for (const name of ['Northport', 'Westport', 'Kuantan Port Coming soon', 'Penang Port Coming soon']) {
+      await chooser.getByRole('button', { name, exact: true }).waitFor();
+    }
+    const cardColors = await chooser.getByRole('button').evaluateAll(cards => cards.map(card => getComputedStyle(card).backgroundColor));
+    assert.equal(new Set(cardColors).size, 1, 'All ports use the same card background');
+    const cardTops = await chooser.getByRole('button').evaluateAll(cards => cards.map(card => card.getBoundingClientRect().top));
+    assert.ok(cardTops.every(top => Math.abs(top - cardTops[0]) < 1), 'All four port cards share a single row');
+    const chooserBox = await chooser.boundingBox();
+    const portPanelMinHeight = await chooser.evaluate(element => getComputedStyle(element).minHeight);
+    assert.equal(portPanelMinHeight, '300px');
+    const firstCardBox = await chooser.getByRole('button').first().boundingBox();
+    const lastCardBox = await chooser.getByRole('button').last().boundingBox();
+    assert.ok(chooserBox && firstCardBox && lastCardBox && firstCardBox.x - chooserBox.x >= 16
+      && chooserBox.x + chooserBox.width - lastCardBox.x - lastCardBox.width >= 16, 'The port cards are inset from both sides');
+    const logoBackgrounds = await chooser.locator('img').evaluateAll(logos => logos.map(logo => getComputedStyle(logo.parentElement!).backgroundColor));
+    assert.ok(logoBackgrounds.every(background => background === 'rgba(0, 0, 0, 0)'), 'The logos have transparent panels');
+    if (width === 1440 || width === 390) await page.screenshot({ path: `test-results/container-query-select-port-${width}.png`, fullPage: true });
+    if (width === 1440) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const card = chooser.getByRole('button', { name: 'Northport', exact: true });
+      await card.hover();
+      await page.waitForFunction(() => Number.parseFloat(getComputedStyle(document.querySelector('[aria-labelledby="container-query-port-title"] button')!).scale) > 1);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    }
+    await chooser.getByRole('button', { name: 'Northport', exact: true }).click();
+    assert.equal(await portSelect.inputValue(), 'northport', 'Selecting a card updates the dropdown');
     const northportBrand = page.getByRole('img', { name: 'Northport: Queries available', exact: true });
     await northportBrand.waitFor();
+    assert.equal(await northportBrand.evaluate(element => !!element.closest('header')?.querySelector('h2')), true, 'The circular port logo stays in the page header');
     const northportLogo = await northportBrand.locator('img').getAttribute('src');
     await northportBrand.locator('img').evaluate(image => (image as HTMLImageElement).decode());
     assert.ok(await northportBrand.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth > 0), 'Northport logo loads with its correct image format');
     const prompt = page.getByRole('region', { name: 'Container query prompt', exact: true });
+    assert.equal(await prompt.evaluate(element => getComputedStyle(element).minHeight), portPanelMinHeight);
     assert.equal(await prompt.getByRole('img', { name: 'Northport logo', exact: true }).getAttribute('src'), northportLogo, 'Northport prompt uses its logo');
     const displayScale = Math.min(1.5, Math.max(1, width / 1600));
     assert.equal(await page.locator('.admin-shell').evaluate(element => Number(getComputedStyle(element).getPropertyValue('--admin-ui-scale'))), displayScale);
@@ -124,8 +156,10 @@ try {
       const layout = await page.locator('.admin-shell').evaluate(element => ({ sidebar: element.querySelector('aside')!.getBoundingClientRect().toJSON(), main: element.querySelector('main')!.getBoundingClientRect().toJSON(), width: innerWidth, height: innerHeight }));
       assert.ok(Math.abs(layout.sidebar.height - layout.height) <= 2, 'Scaled sidebar fits the viewport height');
       assert.ok(layout.main.right >= width - 2 && layout.main.left <= layout.sidebar.right + 2, 'Main content fills the available width');
-      const searchBox = await page.getByRole('region', { name: 'Container search' }).locator('form > div').first().boundingBox();
+      const searchBox = await searchRegion.locator('form > div').first().boundingBox();
       assert.ok(searchBox!.height >= 44 * displayScale - 1, 'Search bar grows with the display size');
+      const selectBox = await portSelect.boundingBox();
+      assert.ok(selectBox && searchBox && Math.abs(selectBox.y - searchBox.y) <= 2 && selectBox.x >= searchBox.x + searchBox.width, 'The port selector sits beside the search bar');
     }
     assert.equal(await page.getByRole('button', { name: 'Container Query', exact: true }).getAttribute('aria-current'), 'page');
     const input = page.getByLabel('Container Number', { exact: true });
@@ -135,10 +169,15 @@ try {
     mode = 'outage';
     await input.fill(' sylu5004458 '); await input.press('Enter');
     const northportFailure = page.getByRole('alert');
-    await northportFailure.getByRole('heading', { name: 'Unable to load Northport records' }).waitFor();
+    await northportFailure.getByRole('heading', { name: 'Northport search couldn’t finish' }).waitFor();
+    assert.match(await northportFailure.innerText(), /SYLU5004458/);
+    assert.equal(await northportFailure.getByRole('link', { name: /Northport’s public enquiry/ }).getAttribute('href'), 'https://apps.northport.com.my/e-NP2/index.php');
     assert.equal(await prompt.count(), 0, 'A failed first search replaces the empty prompt');
     assert.equal(await northportFailure.locator('.container-query-float').evaluate(element => getComputedStyle(element).animationName), 'none', 'Error illustration respects reduced motion');
     if (width === 1440 || width === 390) await page.screenshot({ path: `test-results/container-query-northport-error-${width}.png`, fullPage: true });
+    await northportFailure.getByRole('button', { name: 'Edit container number' }).click();
+    assert.equal(await input.evaluate(element => document.activeElement === element), true);
+    await input.fill('ABCU1234567');
     mode = 'normal';
     await northportFailure.getByRole('button', { name: 'Try again', exact: true }).click();
     const table = page.getByRole('table', { name: 'Container Movement', exact: true }); await table.waitFor();
@@ -167,7 +206,6 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Refresh Query', exact: true }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Latest movement first', exact: true }).count(), 0);
     assert.equal(await page.getByText('Select a movement to expand its container details below.', { exact: false }).count(), 0);
-    const searchRegion = page.getByRole('region', { name: 'Container search', exact: true });
     assert.equal(await searchRegion.getByRole('button', { name: 'Clear / Reset' }).getAttribute('title'), 'Clear / Reset');
     assert.ok(await searchRegion.getByRole('button', { name: 'Clear / Reset' }).locator('svg').count());
     assert.ok(await searchRegion.getByRole('button', { name: 'Clear / Reset' }).evaluate(element => element.parentElement?.contains(document.querySelector('#np-container-number'))), 'Clear control is inside the search bar');
@@ -335,9 +373,11 @@ try {
     await page.getByLabel('Filter movements').fill('');
     const beforePortSwitch = queries;
     const logos = new Set([northportLogo]);
-    await portSelect.selectOption('westport');
+    await portSelect.selectOption('');
+    await chooser.getByRole('button', { name: 'Westport', exact: true }).press('Enter');
     const westportBrand = page.getByRole('img', { name: 'Westport: Queries available', exact: true });
     await westportBrand.waitFor(); logos.add(await westportBrand.locator('img').getAttribute('src'));
+    assert.equal(await portSelect.inputValue(), 'westport', 'The Westport card also works by keyboard');
     assert.equal(await table.count(), 0, 'Northport results clear when Westport is selected');
     assert.equal(await input.isDisabled(), false);
     assert.match(await page.getByRole('region', { name: 'Container query prompt' }).innerText(), /company’s Westports account/);
@@ -454,11 +494,11 @@ try {
     westportMode = 'login'; await input.fill('ABCU1234567'); await input.press('Enter');
     await page.getByRole('alert').waitFor(); assert.equal(await table.count(), 0, 'An HTTP 200 login page never renders an empty movement table');
     const westportFailure = page.getByRole('alert');
-    await westportFailure.getByRole('heading', { name: 'Unable to load Westport records' }).waitFor();
+    await westportFailure.getByRole('heading', { name: 'Westport search couldn’t finish' }).waitFor();
     assert.equal(await prompt.count(), 0, 'Westport errors replace the empty prompt');
-    await westportFailure.getByText('View error details', { exact: true }).click();
+    await westportFailure.getByText('Technical details', { exact: true }).click();
     assert.ok((await westportFailure.locator('details p').innerText()).length > 0, 'Original error remains available in expandable details');
-    await westportFailure.getByText('View error details', { exact: true }).click();
+    await westportFailure.getByText('Technical details', { exact: true }).click();
     if (width === 1440) {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       assert.equal(await westportFailure.locator('.container-query-float').evaluate(element => getComputedStyle(element).animationName), 'container-query-float');
@@ -471,7 +511,9 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Westport controls and results fit the viewport');
     clock += 61000; westportMode = 'normal';
     for (const [id, name] of [['kuantan', 'Kuantan Port'], ['penang', 'Penang Port']]) {
-      await portSelect.selectOption(id);
+      await portSelect.selectOption('');
+      await chooser.getByRole('button', { name: `${name} Coming soon`, exact: true }).click();
+      assert.equal(await portSelect.inputValue(), id);
       const portCard = page.getByRole('region', { name: `${name} coming soon`, exact: true });
       await portCard.waitFor();
       const brand = page.getByRole('img', { name: `${name}: Coming soon`, exact: true });

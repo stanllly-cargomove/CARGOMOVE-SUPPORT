@@ -89,7 +89,7 @@ test('backend posts form data and returns all sorted records with dynamically ge
     calls++; assert.equal(url, NP_QUERY_URL); assert.equal(options.method, 'POST');
     assert.equal(options.headers['Content-Type'], 'application/x-www-form-urlencoded');
     assert.equal(String(options.body), `cont_num_N4=${unit}`); assert.equal(options.cache, 'no-store');
-    return new Response(html);
+    return new Response(html.replaceAll('div_query_output', 'div_query_outputCont'));
   }, () => new Date('2026-11-12T06:00:01Z'));
   assert.equal(calls, 1); assert.equal(result.queriedAt, '2026-11-12T06:00:01.000Z');
   assert.equal(result.totalMovements, 2); assert.equal(result.latestRecordedMovementIndex, 0);

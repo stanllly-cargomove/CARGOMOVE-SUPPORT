@@ -4,18 +4,15 @@ Container Query is an admin-only, read-only Tools page alongside NP Container an
 Mail. It does not use the NP Container FTP recovery workflow, modify bookings,
 persist query results, or require a database migration.
 
-Northport is the default port. Westport supports authenticated queries using a
-shared company account (see [Westport setup](westport-query.md)). Kuantan Port
-and Penang Port are selectable previews marked Coming soon; their
-views retain the search bar and export controls in a disabled state and do not
-submit queries. All port prompt cards display the selected port's logo; Kuantan
-and Penang retain their full card logos while their header circles use separate
-transparent symbols. Changing ports clears the current search, movements,
-and expanded details. Selection is disabled during a running query or export.
-Each port uses a local logo in `src/assets/ports` and a header availability dot:
-green for supported Northport and Westport queries, amber for Coming soon. The dot indicates
-feature availability, not a live connection check. API routes and component
-filenames retain the internal `np-query` name.
+The page starts on **Select port** and shows all four port cards in a centered row.
+Selecting a card sets the dropdown beside the search bar. Returning the dropdown
+to **Select port** brings the cards back. Northport uses its public enquiry and
+Westport uses a shared company account. See [Westport setup](westport-query.md).
+Kuantan Port and Penang Port are selectable previews marked Coming soon. Search
+and exports are disabled until a supported port is selected. Changing ports
+clears the search, movements, and expanded details. The dropdown is disabled
+during a query or export. The selected port's logo in the upper-right corner has
+a green dot for supported queries and an amber dot for Coming soon.
 
 The browser posts a normalized container number to `/api/dev-tools/np-query`.
 Both Express (`server.ts`) and the existing deployed Dev Tools dispatcher route
@@ -31,8 +28,8 @@ administrator and requests within three seconds are rejected per server
 instance; this is not a distributed rate limit or a statement of Northport's
 query allowance. Honor any additional restrictions Northport communicates.
 
-`htmlparser2` (already used transitively in this repository, now declared
-directly) parses every `div.div_query_output` independently. Unexpected pages,
+`htmlparser2` parses each current `div.div_query_outputCont` or legacy
+`div.div_query_output` movement independently. Unexpected pages,
 mismatched container numbers, conflicting fields and invalid weights fail
 explicitly rather than returning misleading partial data. Recognized no-result
 messages return 404. Unrecognized/empty HTML returns an upstream error. Source

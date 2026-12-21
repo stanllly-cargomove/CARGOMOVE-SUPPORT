@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
+import { registrationEditUpdate } from '../shared/registration-edit.js';
+import type { RegistrationSubmission } from '../src/types/index.js';
 
 const types = ['COMPANY', 'DRIVER', 'TRAILER', 'VEHICLE'];
 const statuses = ['PENDING', 'DONE', 'REJECTED'];
@@ -19,8 +21,9 @@ const submissions = statuses.flatMap((status, statusIndex) => types.flatMap((reg
       reference_no: `CMREG${400000 + statusIndex * 400 + typeIndex * 100 + index}`,
       registration_type, status, company_id: company.id, company_name: company.name,
       company_reg_no: company.registration_number, company_type: company.company_type,
-      port_id: 'fixture', port_location: 'JOHOR', data: {},
+      port_id: 'fixture', port_location: 'JOHOR', data: {} as RegistrationSubmission['data'],
       submitted_at: new Date(Date.UTC(2026, 9, 25, 0, 0, index)).toISOString(),
+      updated_at: '2026-10-25T01:00:00+00:00',
     };
   })));
 
@@ -28,6 +31,8 @@ const submissions = statuses.flatMap((status, statusIndex) => types.flatMap((reg
 for (const [status, reference] of [['PENDING', 'CMREG999999'], ['DONE', 'CMREG1000000'], ['REJECTED', 'CMREG1000001']]) {
   submissions.find(submission => submission.status === status && submission.registration_type === 'COMPANY')!.reference_no = reference;
 }
+const editable = submissions.find(submission => submission.id === 'sub-0-3-2')!;
+editable.data.vehicle = { registration_number: 'OLD123', weight: '1234', bgk_weight: '5000', head: '2' };
 
 const bundle = await build({ stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `
   import React from 'react';
@@ -62,6 +67,7 @@ try {
   const errors: string[] = [];
   let snapshotReads = 0;
   let eligibilityRuns = 0;
+  let editRequests = 0;
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -72,6 +78,19 @@ try {
     }
     if (url.pathname === '/api/external-user-access') return route.fulfill({ json: { users: [] } });
     if (url.pathname === '/api/auth/profile') return route.fulfill({ json: { avatarUrl: null } });
+    if (url.pathname === '/api/registration-edit') {
+      assert.equal(route.request().method(), 'PATCH');
+      assert.equal(route.request().headers()['x-cargomove-confirm'], 'edit-registration');
+      const { id, updatedAt, rows, cargoMoveId } = route.request().postDataJSON();
+      assert.equal(id, editable.id);
+      assert.equal(updatedAt, editable.updated_at);
+      if (++editRequests === 1) return route.fulfill({ status: 409, json: { error: 'This registration changed while you were editing.' } });
+      Object.assign(editable, registrationEditUpdate(editable as RegistrationSubmission, rows), { updated_at: '2026-10-25T02:00:00+00:00' });
+      const company = companies.find(item => item.id === editable.company_id)!;
+      assert.deepEqual(cargoMoveId, { companyId: company.id, companyUpdatedAt: company.updated_at, value: 'HAUL-456' });
+      Object.assign(company, { haulier_id: cargoMoveId.value, updated_at: '2026-10-25T02:00:00+00:00' });
+      return route.fulfill({ json: { submission: editable, company } });
+    }
     if (url.pathname === '/api/scheduler/auto-register-cm-queue' && route.request().method() === 'POST') {
       eligibilityRuns++;
       assert.equal(route.request().headers()['x-cargomove-confirm'], 'auto-schedule-auto-register-cm');
@@ -183,6 +202,51 @@ try {
   await page.evaluate(() => (window as any).refreshQueue());
   await page.getByRole('tab', { name: /^Company/ }).click();
   await page.getByText('UPDATED COMPANY FROM BACKGROUND SYNC', { exact: true }).filter({ visible: true }).waitFor();
+  await page.getByRole('tab', { name: /^Vehicle/ }).click();
+  await page.getByLabel('Search registration submissions').fill(editable.reference_no);
+  const trigger = page.locator(`[data-submission-action-trigger="${editable.id}"]:visible`);
+  const editor = page.getByRole('dialog', { name: 'Edit registration' });
+  const plate = editor.getByLabel('Vehicle registration number');
+  const cargoMoveId = editor.getByLabel('CargoMove ID', { exact: true });
+  async function openEdit() {
+    await trigger.press('Enter');
+    await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+    await editor.waitFor();
+  }
+  await openEdit();
+  assert.equal(await plate.inputValue(), 'OLD123');
+  assert.equal(await cargoMoveId.inputValue(), 'external-2');
+  assert.equal(await cargoMoveId.getAttribute('aria-describedby'), 'registration-edit-id-type registration-edit-id-help');
+  await plate.fill('NEW456');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await editor.getByRole('alert').waitFor();
+  assert.equal(await plate.inputValue(), 'NEW456', 'A failed save preserves the draft');
+  await editor.getByRole('button', { name: 'Cancel' }).click();
+  await openEdit();
+  assert.equal(await plate.inputValue(), 'OLD123');
+  await plate.fill('NEW456');
+  await cargoMoveId.fill('HAUL-456');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await editor.waitFor({ state: 'hidden' });
+  await openEdit();
+  assert.equal(await plate.inputValue(), 'NEW456');
+  assert.equal(await cargoMoveId.inputValue(), 'HAUL-456');
+  assert.equal(editable.data.vehicle?.registration_number, 'NEW456');
+  assert.equal(editable.data.vehicles?.[0]?.weight, '1234');
+  assert.equal(editable.status, 'PENDING');
+  await editor.getByRole('button', { name: 'Cancel' }).click();
+  const queueMenu = nav.getByRole('button', { name: /Registration Queue/ });
+  if (await queueMenu.getAttribute('aria-expanded') !== 'true') await queueMenu.click();
+  await nav.getByRole('button', { name: 'All Registration', exact: true }).click();
+  await page.getByLabel('Search registration submissions').fill('CMREG100000');
+  for (const reference of ['CMREG1000000', 'CMREG1000001']) {
+    const action = page.getByRole('button', { name: `Actions for ${reference}`, exact: true }).filter({ visible: true });
+    await action.press('Enter');
+    const review = page.getByRole('menuitem', { name: 'Review', exact: true });
+    await review.waitFor();
+    assert.equal(await page.getByRole('menuitem', { name: 'Edit', exact: true }).count(), 0);
+    await action.press('Enter');
+  }
   assert.deepEqual(errors, []);
   console.log(`1,000 companies / 1,200 submissions: All Registration combines statuses and sorts by numeric reference descending; 16 tab switches, four queue switches, zero storage reloads/network requests; slowest click-to-frame ${Math.max(...timings).toFixed(1)}ms. Background refresh passed.`);
 } finally {

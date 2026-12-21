@@ -114,6 +114,10 @@
       "destination": "/api/registration?route=config"
     },
     {
+      "source": "/api/registration-edit",
+      "destination": "/api/registration?route=edit"
+    },
+    {
       "source": "/((?!api(?:/|$)|assets(?:/|$)|icons(?:/|$)|sw\\.js$|manifest\\.webmanifest$|offline\\.html$).*)",
       "destination": "/index.html"
     }
