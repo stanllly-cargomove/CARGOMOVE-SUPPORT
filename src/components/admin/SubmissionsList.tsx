@@ -102,6 +102,7 @@ type RegistrationProgressState = {
   selectedCount: number;
   successfulCount: number;
   failedCount: number;
+  needsReview?: boolean;
   nextStep: RegistrationNextStep;
 };
 
@@ -127,8 +128,10 @@ function RegistrationProgressModal({ progress, onProceed }: { progress: Registra
   }, [progress.complete, reducedMotion, target]);
 
   const percent = progress.complete && displayed >= 99.5 ? 100 : Math.min(99, Math.floor(displayed));
-  const result = progress.failedCount === 0 ? 'success' : progress.successfulCount === 0 ? 'failure' : 'mixed';
-  const statusMessage = progress.complete
+  const result = progress.needsReview ? 'mixed' : progress.failedCount === 0 ? 'success' : progress.successfulCount === 0 ? 'failure' : 'mixed';
+  const statusMessage = progress.complete && progress.needsReview
+    ? `${progress.successfulCount} verified, ${progress.failedCount} incomplete. CargoMove accepted some rows. Check the upload details in the queue before retrying.`
+    : progress.complete
     ? result === 'success'
       ? progress.nextStep === 'queue'
         ? `${progress.successfulCount} registration${progress.successfulCount === 1 ? '' : 's'} verified, but an email preview is not available. Review the queue for details.`
@@ -141,7 +144,7 @@ function RegistrationProgressModal({ progress, onProceed }: { progress: Registra
     ? { surface: 'bg-emerald-100 text-emerald-600 shadow-[0_0_0_12px_rgba(16,185,129,0.08)]', text: 'text-emerald-700', bar: 'bg-emerald-500', title: 'Registration successful' }
     : result === 'failure'
       ? { surface: 'bg-red-100 text-red-600 shadow-[0_0_0_12px_rgba(239,68,68,0.08)]', text: 'text-red-700', bar: 'bg-red-500', title: 'Registration failed' }
-      : { surface: 'bg-amber-100 text-amber-600 shadow-[0_0_0_12px_rgba(245,158,11,0.08)]', text: 'text-amber-700', bar: 'bg-amber-500', title: 'Registration partially completed' };
+      : { surface: 'bg-amber-100 text-amber-600 shadow-[0_0_0_12px_rgba(245,158,11,0.08)]', text: 'text-amber-700', bar: 'bg-amber-500', title: progress.needsReview ? 'Partial upload needs review' : 'Registration partially completed' };
 
   return (
     <div className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
@@ -792,7 +795,7 @@ export function SubmissionsList({ status, initialType = 'COMPANY', refreshVersio
       }
     }
     setExporting(false);
-    setRegistrationProgress(current => ({ ...current, complete: true, successfulCount: res.verified.length, failedCount: res.incompleteCount, nextStep }));
+    setRegistrationProgress(current => ({ ...current, complete: true, needsReview: res.needsReview, successfulCount: res.verified.length, failedCount: res.incompleteCount, nextStep }));
   };
 
   const simulateRegistrationAndEmail = async (outcome: 'success' | 'failure' | 'mixed') => {

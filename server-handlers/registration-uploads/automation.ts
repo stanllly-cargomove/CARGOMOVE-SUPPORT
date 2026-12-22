@@ -4,7 +4,7 @@ import { launchBrowser, ORIGIN } from '../scheduler/automation.js';
 export type UploadIdentity = { entity: string; filename: string; upload_id?: string | null; expected_rows: number; existing_upload_ids?: string[]; upload_started_at?: string | null };
 export type UploadResult = { state: 'UPLOADED' | 'FAILED' | 'UNKNOWN'; message: string; retryable?: boolean };
 export type Verification = { state: 'SUCCESS' | 'FAILED' | 'PROCESSING' | 'UNKNOWN' | 'MISSING'; message: string;
-  uploadId?: string; successCount?: number; errorCount?: number; readyForScheduler?: boolean; retryable?: boolean };
+  failedRows?: number[]; uploadId?: string; successCount?: number; errorCount?: number; readyForScheduler?: boolean; retryable?: boolean };
 type Credentials = { username: string; password: string };
 const ENTRY = `${ORIGIN}/administration/data_entry`;
 const UPLOAD = `${ORIGIN}/administration/data_entry_upload_ajax`;
@@ -30,8 +30,8 @@ export function verifyUploadRows(results: unknown[], job: UploadIdentity): Verif
   const status = String(row.status || '').toLowerCase();
   const rawMessage = row.message?.[status];
   const message = cleanMessage(rawMessage);
-  const success = message.match(/\bSuccessCount\s*:\s*(\d+)(?![\d.])\b/i);
-  const errors = message.match(/\bErrorCount\s*:\s*(\d+)(?![\d.])\b/i);
+  const success = message.match(/\bSuccessCount\s*:\s*(\d+)\b(?!\.\d)/i);
+  const errors = message.match(/\bErrorCount\s*:\s*(\d+)\b(?!\.\d)/i);
   const successCount = success ? Number(success[1]) : undefined;
   const errorCount = errors ? Number(errors[1]) : undefined;
   const details = { uploadId: typeof row._id === 'string' ? row._id : undefined, successCount, errorCount };
@@ -42,7 +42,16 @@ export function verifyUploadRows(results: unknown[], job: UploadIdentity): Verif
       return { ...details, state: 'FAILED', message: `CargoMove processing failed or was incomplete. ${message}`.slice(0, 500) };
     return { ...details, state: 'UNKNOWN', message: 'CargoMove reports success, but full processing counts could not be verified.' };
   }
-  if (/error|fail/.test(status)) return { ...details, state: 'FAILED', message: `Failed to upload/process this file in CargoMove. ${message}`.slice(0, 500) };
+  if (/error|fail/.test(status)) {
+    // Read the full error list before shortening the display message. Never infer missing rows.
+    const failedRows = typeof rawMessage === 'string' && successCount && errorCount
+      && successCount + errorCount === job.expected_rows
+      ? Array.from(rawMessage.matchAll(/(?:Errors\s*:|;)\s*Row\s+(\d+)\s*:/gi), match => Number(match[1]))
+      : [];
+    const valid = errorCount && failedRows.length <= errorCount && new Set(failedRows).size === failedRows.length
+      && failedRows.every(n => n >= 2 && n <= job.expected_rows + 1);
+    return { ...details, ...(valid && failedRows.length ? { failedRows } : {}), state: 'FAILED', message: `Failed to upload/process this file in CargoMove. ${message}`.slice(0, 500) };
+  }
   if (status === 'not_processed') return { ...details, state: 'PROCESSING', readyForScheduler: true, message: 'File uploaded. Waiting for CargoMove processing.' };
   if (['processing_started', 'processing'].includes(status)) return { ...details, state: 'PROCESSING', message: 'CargoMove is processing this file.' };
   return { ...details, state: 'UNKNOWN', message: 'CargoMove returned an unrecognized file status. Check the existing upload before retrying.' };

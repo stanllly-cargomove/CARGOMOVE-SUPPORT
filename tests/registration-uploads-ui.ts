@@ -7,13 +7,14 @@ import * as XLSX from 'xlsx';
 
 const bundle = await build({ stdin: { contents: `
   import React,{useState,useEffect} from 'react';import{createRoot}from'react-dom/client';
+  import{RegistrationReference}from'./src/components/admin/RegistrationReference';
   import{SubmissionsList}from'./src/components/admin/SubmissionsList';
   import{SubmissionDetailModal}from'./src/components/admin/SubmissionDetailModal';
   import{NotificationToaster}from'./src/components/common/NotificationToaster';
   import{getSubmissions,subscribeToStorage,startProtectedStorageSync}from'./src/services/storage';
   function App(){const[,tick]=useState(0),[review,setReview]=useState(false);
     useEffect(()=>{const unsubscribe=subscribeToStorage(()=>tick(n=>n+1));const stop=startProtectedStorageSync();return()=>{unsubscribe();stop();}},[]);
-    return <><button onClick={()=>setReview(true)}>Single review fixture</button><SubmissionsList status="PENDING" initialType="DRIVER"/>
+    return <><RegistrationReference submission={{reference_no:"CLOSED",status:"DONE",cargomove_upload:{state:"FAILED",expectedRows:17,successCount:5,errorCount:null,message:"SuccessCount: 5, ErrorCount: 12. Errors: Row 7: missing ID"}}}/><button onClick={()=>setReview(true)}>Single review fixture</button><SubmissionsList status="PENDING" initialType="DRIVER"/>
       <SubmissionDetailModal submission={getSubmissions()[0]||null} isOpen={review} onClose={()=>setReview(false)} onOpenAssignId={()=>{}}
         onStatusChange={()=>tick(n=>n+1)} onExportSuccess={s=>{window.verifiedReference=s.reference_no;}}/><NotificationToaster/></>;
   }createRoot(document.getElementById('root')).render(<App/>);`, resolveDir: process.cwd(), loader: 'tsx' }, bundle: true, write: false, format: 'iife', platform: 'browser',
@@ -96,6 +97,12 @@ try {
     await generate.click();
     await page.waitForFunction(() => (window as any).verifiedReference === 'CMREG400001');
     assert.equal(starts, 2); assert.equal(checks, 2);
+    assert.equal(await page.getByText('CLOSED', { exact: true }).first().evaluate(el => el.classList.contains('text-red-600')), false);
+    await page.getByRole('button', { name: 'CargoMove upload information for CLOSED' }).evaluate((el: HTMLElement) => el.click());
+    const history = page.getByRole('dialog', { name: 'CargoMove upload for CLOSED' });
+    await history.getByText('Registration Done · Upload history').waitFor();
+    assert.match(await history.innerText(), /Successful: 5 \/ 17. Errors: 12/);
+    assert.doesNotMatch(await history.innerText(), /remains Pending/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     await page.close();

@@ -428,6 +428,7 @@ test('merged uploads filter incomplete references, share a single file and stay 
   let uploads = 0;
   try {
     await f.db.exec(sql); await f.db.exec(sql);
+    await f.db.exec(readFileSync(new URL('../supabase/migrations/20261223000000_registration_upload_row_results.sql', import.meta.url), 'utf8'));
     await f.db.exec(`insert into registration_submissions select 'driver-2','CMREG400019',registration_type,company_id,company_type,port_id,port_location,status,data,null,null,null,null,now(),null from registration_submissions where id='driver'`);
     await f.db.exec(`insert into registration_submissions select 'incomplete','CMREG400020',registration_type,company_id,company_type,port_id,port_location,status,'{"drivers":[{"name":"Missing licence"}]}'::jsonb,null,null,null,null,now(),null from registration_submissions where id='driver'`);
     const handler = createRegistrationUploadsHandler({ adminClient: () => f.client as any,
@@ -470,6 +471,47 @@ test('merged uploads filter incomplete references, share a single file and stay 
     for (const key of ['SCHEDULER_PORTAL_URL', 'CARGOMOVE_USERNAME', 'CARGOMOVE_PASSWORD']) if (previous[key] === undefined) delete process.env[key]; else process.env[key] = previous[key];
     await f.db.close();
   }
+});
+
+test('partial workbooks require complete row evidence before verifying individual references', async () => {
+  const f = await fixture();
+  try {
+    for (const name of ['20261025010000_registration_upload_batches.sql', '20261204000000_registration_upload_manual_completion.sql',
+      '20261223000000_registration_upload_row_results.sql'])
+      await f.db.exec(readFileSync(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8'));
+    for (const listed of [10, 12]) {
+      const ids = ['a' + listed, 'b' + listed];
+      for (const id of ids) await f.db.query(`insert into registration_submissions
+        select $1::text,'REF'||$1::text,registration_type,company_id,company_type,port_id,port_location,status,data,null,null,null,null,now(),null
+        from registration_submissions where id='driver'`, [id]);
+      const { data } = await f.rpc('begin_registration_upload_batch', { p_actor: actor, p_submission_ids: ids });
+      const id = data.job.id;
+      const transition = async (state: string, token: string, extra = {}) => {
+        const result = await f.rpc('transition_registration_upload_batch', { p_id: id, p_token: token,
+          p_state: state, p_message: state, ...extra });
+        assert.equal(result.error, null, result.error?.message);
+      };
+      await transition('UPLOADING', data.token, { p_expected_rows: 17, p_row_owners: [...Array(5).fill(ids[0]), ...Array(12).fill(ids[1])] });
+      await transition('UPLOADED', data.token);
+      const claim = await f.rpc('claim_registration_upload_batch', { p_actor: actor, p_id: id });
+      const error = 'SuccessCount: 5, ErrorCount: 12. Errors: ' + Array.from({length: listed}, (_, i) =>
+        'Row ' + (i + 7) + ': HAULIERID is required for type transporter').join('; ');
+      const result = verifyUploadRows([{ original_name: data.job.filename, status: 'error', message: { error } }],
+        { filename: data.job.filename, entity: 'driver', expected_rows: 17 });
+      assert.equal(result.errorCount, 12);
+      await transition('FAILED', claim.data.token, { p_success_count: result.successCount, p_error_count: result.errorCount,
+        p_failed_rows: result.failedRows ?? null, p_message: result.message });
+      const summaries = (await f.db.query<any>('select cargomove_upload from registration_submissions where id=any($1) order by id', [ids])).rows.map(r => r.cargomove_upload);
+      assert.equal(summaries[0].state, listed === 12 ? 'SUCCESS' : 'FAILED');
+      assert.equal(summaries[1].state, 'FAILED');
+      assert.equal(summaries[1].fileResult.firstRow, 7);
+      assert.equal(summaries[1].fileResult.failedRows.length, listed);
+      assert.deepEqual(summaries[0].fileResult.failedRows, []);
+      assert.equal(summaries[1].fileResult.verified, listed === 12);
+      assert.equal(summaries[1].successCount, listed === 12 ? 0 : 5);
+      assert.equal(summaries[0].expectedRows, listed === 12 ? 5 : 17);
+    }
+  } finally { await f.db.close(); }
 });
 
 test('an accepted file survives scheduler login failure and recovers only a proven failure before dispatch', async () => {

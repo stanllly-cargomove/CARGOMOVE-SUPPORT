@@ -124,8 +124,11 @@ export function createRegistrationUploadsHandler(deps = dependencies, options: {
         }
         const context: ExcelContext = { companies, ports: ports.data || [], depots: [] };
         const validation = validateSubmissionsForExport(subs, context);
-        const { headers, rows } = buildExcelRowData(subs, context);
-        const validRows = rows.length > 0 && rows.length <= 1000 && rows.every(row => {
+        const sheets = subs.map(sub => buildExcelRowData([sub], context));
+        const headers = sheets[0].headers;
+        const rows = sheets.flatMap(sheet => sheet.rows);
+        const rowOwners = sheets.flatMap((sheet, index) => sheet.rows.map(() => subs[index].id));
+        const validRows = sheets.every(sheet => sheet.rows.length > 0) && rows.length <= 1000 && rows.every(row => {
           const required = job!.entity === 'driver' ? ['DRIVINGLICENSE', 'MOBILENO', 'NAME'] : ['REGISTRATION', 'WEIGHT'];
           return required.every(key => String(row[key] || '').trim())
             && (job!.entity === 'driver' || Number.isFinite(Number(row.WEIGHT)) && Number(row.WEIGHT) >= 0)
@@ -144,6 +147,7 @@ export function createRegistrationUploadsHandler(deps = dependencies, options: {
         }
         const outcome = await deps.uploadWorkbook(credentials, job, buffer, async (evidence) => {
           await transition('UPLOADING', 'Uploading the merged registration workbook to CargoMove.', { p_expected_rows: rows.length,
+            ...(subs.length > 1 ? { p_row_owners: rowOwners } : {}),
             ...(evidence ? { p_existing_upload_ids: evidence.existingUploadIds, p_upload_started_at: evidence.startedAt } : {}) });
         });
         await transition(outcome.state, outcome.message, outcome.state === 'FAILED' ? { p_success_count: 0, p_error_count: 0 } : {});
@@ -171,7 +175,7 @@ export function createRegistrationUploadsHandler(deps = dependencies, options: {
         p_upload_id: value.uploadId ?? null, p_success_count: value.successCount ?? null, p_error_count: value.errorCount ?? null,
       });
       if (['SUCCESS', 'FAILED'].includes(result.state)) {
-        await transition(result.state, result.message, extra(result));
+        await transition(result.state, result.message, { ...extra(result), ...(result.failedRows ? { p_failed_rows: result.failedRows } : {}) });
         return reply();
       }
       // Recover only a proven pre-dispatch scheduler failure, after the exact

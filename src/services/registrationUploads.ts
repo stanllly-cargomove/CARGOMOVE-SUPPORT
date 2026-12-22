@@ -27,14 +27,18 @@ function downloadWorkbook(download: { filename: string; base64: string }) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function checkRegistrationUpload(jobId: string): Promise<RegistrationSubmission> {
-  return (await requestUpload({ action: 'check', jobId })).submission;
+export async function checkRegistrationUpload(jobId: string, submissionId: string): Promise<RegistrationSubmission> {
+  const reply = await requestUpload({ action: 'check', jobId });
+  const member = (reply.submissions || [reply.submission]).find(sub => sub.id === submissionId);
+  if (!member) throw new Error('Refresh the queue to check this registration.');
+  return member;
 }
 
 export async function generateRegistrationExcel(submissions: RegistrationSubmission[], onProgress: (message: string) => void = () => {}) {
   const verified: RegistrationSubmission[] = [];
   const downloaded: RegistrationSubmission[] = [];
   const problems: string[] = [];
+  let needsReview = false;
   const acquired: string[] = [];
   const pending = new Map<string, { reply: UploadReply; ids: Set<string>; nextAt: number }>();
   let count = 0;
@@ -86,11 +90,17 @@ export async function generateRegistrationExcel(submissions: RegistrationSubmiss
         const summary = item.reply.submission.cargomove_upload!;
         const members = (item.reply.submissions || [item.reply.submission]).filter(sub => item.ids.has(sub.id));
         onProgress(`${verified.length} successful; checking ${summary.filename}...`);
-        if (summary.state === 'SUCCESS') {
-          verified.push(...members); count += members.length; pending.delete(id); continue;
-        }
-        if (item.reply.blocked || ['FAILED', 'UNKNOWN'].includes(summary.state)) {
-          problems.push(...members.map(sub => `${sub.reference_no}: ${summary.message}`)); pending.delete(id); continue;
+        if (item.reply.blocked || ['SUCCESS', 'FAILED', 'UNKNOWN'].includes(summary.state)) {
+          for (const sub of members) {
+            const result = sub.cargomove_upload;
+            if (result?.state === 'SUCCESS') { verified.push(sub); count++; }
+            else {
+              if (result?.state === 'FAILED' && (result.successCount ?? 0) > 0 && !result.fileResult?.verified) needsReview = true;
+              problems.push(`${sub.reference_no}: ${result?.message || 'Check the existing upload.'}`);
+            }
+          }
+          pending.delete(id);
+          continue;
         }
         if (Date.now() < item.nextAt) continue;
         try {
@@ -109,5 +119,5 @@ export async function generateRegistrationExcel(submissions: RegistrationSubmiss
   } finally {
     acquired.forEach(id => inFlight.delete(id)); onProgress('');
   }
-  return { success: problems.length === 0, count, verified, downloaded, incompleteCount: submissions.length - verified.length - downloaded.length, error: problems.join('\n') };
+  return { success: problems.length === 0, needsReview, count, verified, downloaded, incompleteCount: submissions.length - verified.length - downloaded.length, error: problems.join('\n') };
 }

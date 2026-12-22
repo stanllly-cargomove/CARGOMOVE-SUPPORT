@@ -362,7 +362,8 @@ export function createAutoRegisterCmHandler(deps = { adminClient, readSession, u
         if (failed) {
           const message = queuedFailures.length
             ? `${queuedFailures.length} scheduled registration(s) failed eligibility checks.`
-            : result.body?.submission?.cargomove_upload?.message || 'CargoMove rejected the registration batch.';
+            : submissions.find((sub: any) => sub.cargomove_upload?.state === 'FAILED')?.cargomove_upload?.message
+              || 'CargoMove rejected the registration batch.';
           return await finish('FAILED', { processed, success, failed }, message, 'One or more registrations failed.');
         }
         if (states.includes('UNKNOWN')) return await finish('FAILED', { processed, success, failed: 0 },
