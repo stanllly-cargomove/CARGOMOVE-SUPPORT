@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.16.3",
-  "updatedAt": "2026-12-04T01:44:40.969Z",
+  "version": "1.17.0",
+  "updatedAt": "2026-12-21T17:00:37.944Z",
   "entries": [
     {
       "id": "account-settings",
@@ -11,9 +11,9 @@
         "src/components/admin/AdminLayout.tsx"
       ],
       "kind": "page",
-      "version": "1.5.5",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "3d8fd2c9ed617db5c44f6169316164da8ac5a11f191e61901791f486c6d7b22c"
+      "version": "1.5.6",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "ea14a3cc21253d0c9008455bae8f1d6f917a7a9d6904cd4aca18f807a44f07fe"
     },
     {
       "id": "admin",
@@ -23,9 +23,9 @@
         "src/components/admin/AdminLayout.tsx"
       ],
       "kind": "page",
-      "version": "1.5.5",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "cec6de3eca979dcd097c78812dea9d5e53497df10c8b69c3ce3d37cfb26eb50a"
+      "version": "1.5.6",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "ce232b9256903e92d20331d6d266d671482555d180debd41ff24249a93bb8ea2"
     },
     {
       "id": "auto-email",
@@ -70,9 +70,9 @@
         "supabase/auto-mail",
         "api/mail.ts"
       ],
-      "version": "1.1.6",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "378676ba8c902a20571698896e0b40fd7c606fa09ba8657ebd863b5c7dc12d24"
+      "version": "1.1.7",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "6c987355ade5a7b8f0286d7551df0aaabf067ddc4e33b1a887be1f85cbfa55f7"
     },
     {
       "id": "developer",
@@ -82,9 +82,9 @@
         "src/components/admin/AdminLayout.tsx"
       ],
       "kind": "page",
-      "version": "1.5.5",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "944bca58fb55dfd08d5634b7139ea68b9d555bc444f7490f6eb3f4e55cf1a17e"
+      "version": "1.5.6",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "cd535ce9c55e4d44e017690c9dc18363d54fe9f2d7866f64c46e4cede0e34771"
     },
     {
       "id": "northport",
@@ -107,9 +107,9 @@
         "src/components/admin/SubmissionsList.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "8b5e87fbf74d2bf109d2107319ce8494c78a2d57406fdf91aab10a49bfdec191"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "ffcff7617918c53fbf5eab456971b4b732af67f7524c474afc666bb85450473a"
     },
     {
       "id": "queue-pending",
@@ -119,9 +119,9 @@
         "src/components/admin/SubmissionsList.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "f32284ba5ac5d778868b285e2f7024559dee8e03ded0c6eb60e5960a8c50c06a"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "d5e8f1d97d4f0fca84ea258f47c6b8f62aa825ceef6fa4bd833f8956494dc55f"
     },
     {
       "id": "queue-rejected",
@@ -131,9 +131,9 @@
         "src/components/admin/SubmissionsList.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "1f953a38dfe0aa32b1d798b51d0de2a8bf08e2992e26315e4c0f30397427b4cf"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "505b489fb01ce4ebf03de87265998600a835bf1ffc2bf86cc969b5660c44d8af"
     },
     {
       "id": "registration",
@@ -146,9 +146,9 @@
         "server-handlers/registration",
         "api/registration.ts"
       ],
-      "version": "1.2.0",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "90b965d04267fa42a3e22b9e970ea9fd39489fa584f9c34cf30fcd72054b2b98"
+      "version": "1.2.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "be708ddf363f742bd622009714bd6e179c06ced783f612e02df75981491bb055"
     },
     {
       "id": "registration-company",
@@ -158,9 +158,9 @@
         "src/components/customer/forms/CompanyForm.tsx"
       ],
       "kind": "page",
-      "version": "1.1.0",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "d6acc39dbbad3325703fb3673a16b0c60cfba965821edba5e74d5eeec081d381"
+      "version": "1.1.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "eb6d6e4619707669483377fbaf941393ddf8ae3c809367d4711632d8287e3a78"
     },
     {
       "id": "registration-confirmation",
@@ -170,9 +170,9 @@
         "src/components/customer/ConfirmationScreen.tsx"
       ],
       "kind": "page",
-      "version": "1.0.9",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "0bc18da7542483c4c85b26f840d641723ff9a88a2e532ba4ae1bf803abc6bc4d"
+      "version": "1.1.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "e4cb736c6de465815245a1691197a644ddf3474a235c1f866a1e94dd299edee3"
     },
     {
       "id": "registration-driver",
@@ -182,9 +182,9 @@
         "src/components/customer/forms/DriverForm.tsx"
       ],
       "kind": "page",
-      "version": "1.0.9",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "fecaec0bdb15e688472b705ea66ace617e2767f40e19372213d4532b5a0f9103"
+      "version": "1.1.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "071f4f7c3700654843ad6ad4c938bc255f9c7ecde9dea3905cc6b608989aad20"
     },
     {
       "id": "registration-trailer",
@@ -194,9 +194,9 @@
         "src/components/customer/forms/TrailerForm.tsx"
       ],
       "kind": "page",
-      "version": "1.0.9",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "fe33878e39841c4faed0799b5d5979a6144aa1a15a8393de2d04aff5152fb459"
+      "version": "1.1.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "4d5fbc56a066b6deaa004252c773c899ef8d3ce471a0816d91a155d06d6a9004"
     },
     {
       "id": "registration-useraccess",
@@ -218,9 +218,9 @@
         "src/components/customer/forms/VehicleForm.tsx"
       ],
       "kind": "page",
-      "version": "1.0.9",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "d1e26f7478cea55627eca347e99a49daf1929dfd9aaf986f58f0b23b49cac003"
+      "version": "1.1.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "3d4076967ab241b610a0cf79f90b88482fc0287787c239ee014de0a5a0f3af64"
     },
     {
       "id": "src/components/admin/AccountSettings.tsx",
@@ -242,9 +242,9 @@
         "src/components/admin/AdminDashboard.tsx"
       ],
       "kind": "page",
-      "version": "1.1.4",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "7e79da788f77e38553fcab91e5ffaf79b8162dbcf189229c899263b31a432e24"
+      "version": "1.1.5",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "bd1270d457f08c1a5013fd7b1e2e6b5b8e89c0acdd4afefccd2a921093c0658b"
     },
     {
       "id": "src/components/admin/AdminUser.tsx",
@@ -254,9 +254,9 @@
         "src/components/admin/AdminUser.tsx"
       ],
       "kind": "page",
-      "version": "1.1.0",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "3f5a6575bce5f095288b8b103f4925a2bf8c4d01bf63fd9a5d84c5135520d0f3"
+      "version": "1.1.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "f3062933af2c4ba5e528d28b5f48ef3e6692655f258d65a036257ab0782a5b08"
     },
     {
       "id": "src/components/admin/AdminUserCreate.tsx",
@@ -266,9 +266,9 @@
         "src/components/admin/AdminUserCreate.tsx"
       ],
       "kind": "page",
-      "version": "1.1.0",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "9a1dafe07710a063ab5a459ae55b377549f25e8154c40f675e64387469efd3b3"
+      "version": "1.1.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "0bb72736e11787dd4f3e09be2739629dfb49080f6966e91a0880a1ae5d6316b5"
     },
     {
       "id": "src/components/admin/AutoEmailConfig.tsx",
@@ -278,9 +278,9 @@
         "src/components/admin/AutoEmailConfig.tsx"
       ],
       "kind": "page",
-      "version": "1.0.9",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "d9be59b00c15f1707d138d76e80365f99e489d5e571af04ae7a7dcbaf0aad91d"
+      "version": "1.1.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "75f216d893662ad8a4163a7cef80efb4fe662946628e051f2532a0c9cfd8c223"
     },
     {
       "id": "src/components/admin/AutoMail.tsx",
@@ -290,9 +290,9 @@
         "src/components/admin/AutoMail.tsx"
       ],
       "kind": "page",
-      "version": "1.1.5",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "a558a4e16a57e66c3c27f32b8563254614179ccce5e6bae8f04ad2f93ede28a6"
+      "version": "1.1.6",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "0467147f8d379b9a07c4a153a0d19a933aa028361321ed79f65ddbed1090b8c8"
     },
     {
       "id": "src/components/admin/AutoMailAttachments.tsx",
@@ -350,9 +350,9 @@
         "src/components/admin/AutoMailIncomingSettings.tsx"
       ],
       "kind": "page",
-      "version": "1.0.7",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "a177a6d37a5d5d2447039e22a3df94bca352b90a3a2b0050c40f8e55579ff80c"
+      "version": "1.0.8",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "5ce007c975a92ffa5eb010f8a7657e86d4a2ea3c8253281b97c5d0182dd62ac8"
     },
     {
       "id": "src/components/admin/AutoMailInitialization.tsx",
@@ -446,9 +446,9 @@
         "src/components/admin/AutoMailScopePicker.tsx"
       ],
       "kind": "page",
-      "version": "1.0.5",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "3453fab7ea067d59fb8c7e4d077ef39c2768eacebaadd8d030f8e002bf538ed7"
+      "version": "1.0.6",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "68b952b366e8a9492d1dc2aa04ec5d04846f973f035ff3c6596cbabb4fe9b1bb"
     },
     {
       "id": "src/components/admin/AutoMailSettingsUi.tsx",
@@ -506,9 +506,9 @@
         "src/components/admin/AutoRegisterCm.tsx"
       ],
       "kind": "page",
-      "version": "1.0.5",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "83033cc4aac428be70f6d87045d72e45772f7540745a8dc5695128260b75f14a"
+      "version": "1.0.6",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "e35c9a53e56c863459743e40920d79db1217f2f868a9f47fe2d836a5d3b10cb7"
     },
     {
       "id": "src/components/admin/AutoRegisterScheduledIndicator.tsx",
@@ -542,9 +542,9 @@
         "src/components/admin/CompanyMaster.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "542a42817c52d356f70dd9934096d484c3ba83003fa0383a792ecc626ab46c06"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "385a182cc55ae3f014909bae841cfcccd20b2bbecfc551a1f68f4d45a500dc18"
     },
     {
       "id": "src/components/admin/ContainerQueryError.tsx",
@@ -554,9 +554,9 @@
         "src/components/admin/ContainerQueryError.tsx"
       ],
       "kind": "page",
-      "version": "1.0.0",
-      "updatedAt": "2026-11-16T07:42:57.170Z",
-      "fingerprint": "e011fd54ad5af9b4aa40c5a2b8693f2a3b32baccead04737263b4e6bf5450e60"
+      "version": "1.0.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "233c50bae0e0ff2bee2eebde0d72efbeb4ed38c28d188b05815fcb02a932c347"
     },
     {
       "id": "src/components/admin/DeveloperSettings.tsx",
@@ -566,9 +566,9 @@
         "src/components/admin/DeveloperSettings.tsx"
       ],
       "kind": "page",
-      "version": "1.1.0",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "eea1edb553209833af0feff1016333f9d540b21d1fa116bdb41d28206f2f0af6"
+      "version": "1.1.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "ce8f92281ad03c946ab7f945595731cbdaa74f4281932fea8893501dcada8618"
     },
     {
       "id": "src/components/admin/EmailTemplateManager.tsx",
@@ -590,9 +590,9 @@
         "src/components/admin/ExcelExportCenter.tsx"
       ],
       "kind": "page",
-      "version": "1.1.0",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "26522d61d90e8267e24a907f12301bd7ea1157bae042ef78180e40fc5e50c805"
+      "version": "1.1.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "305ca5a8072506e6bbe9edc3266a0467243c452edd12752123a94e30184186ea"
     },
     {
       "id": "src/components/admin/GuidelineManager.tsx",
@@ -674,9 +674,9 @@
         "src/components/admin/NpQuery.tsx"
       ],
       "kind": "page",
-      "version": "1.0.2",
-      "updatedAt": "2026-11-16T07:42:57.170Z",
-      "fingerprint": "453bb66664dd9c1cfe9d0ddfefad8681077605daba9bdc1541bd3abc98364324"
+      "version": "1.0.3",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "3e4c388d736924ce4497dbd419acef5df00fc47c03c8f406382b7387c0e10e6f"
     },
     {
       "id": "src/components/admin/NpQueryDetails.tsx",
@@ -722,9 +722,9 @@
         "src/components/admin/PortDepotConfig.tsx"
       ],
       "kind": "page",
-      "version": "1.0.9",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "c9fd4b743c746752f38b1ace16abf097b2d2e8d53a6a34bbbae54fbb5baa0df4"
+      "version": "1.1.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "ed83fcfedbf649db7edaae5469b0d76750431164388363f4d6ed6c768a1071d9"
     },
     {
       "id": "src/components/admin/QueueCompanyName.tsx",
@@ -734,9 +734,21 @@
         "src/components/admin/QueueCompanyName.tsx"
       ],
       "kind": "page",
-      "version": "1.0.1",
-      "updatedAt": "2026-10-25T09:02:57.263Z",
-      "fingerprint": "67a0df4df7ad8858d394a5fbb208c8cd917340ecdeb42d0772f7612de165838c"
+      "version": "1.0.2",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "18acee0fe3df5f40ed4ea319c72be5e7c3d40d1d744739aec7b63947fe9d7eb5"
+    },
+    {
+      "id": "src/components/admin/RegistrationEditDialog.tsx",
+      "name": "Registration Edit Dialog",
+      "area": "Developer",
+      "files": [
+        "src/components/admin/RegistrationEditDialog.tsx"
+      ],
+      "kind": "page",
+      "version": "1.0.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "94cb2e8b3a05a8abcf8ed91494729b032ff916e9a328ddf81c86d5eb0966e75d"
     },
     {
       "id": "src/components/admin/RegistrationReference.tsx",
@@ -746,9 +758,9 @@
         "src/components/admin/RegistrationReference.tsx"
       ],
       "kind": "page",
-      "version": "1.0.4",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "69e6d189e8795f065f75cfdb25a198f1e2b8412f0b196db8e1036fa1ffdd47f9"
+      "version": "1.0.5",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "b25e59bdfe50252dad629c80e5e615fe9ad349a639c1eae348ef368587f87d46"
     },
     {
       "id": "src/components/admin/SchemaMappingInspector.tsx",
@@ -758,9 +770,9 @@
         "src/components/admin/SchemaMappingInspector.tsx"
       ],
       "kind": "page",
-      "version": "1.0.9",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "cfbf37cbf2a939edc2e27bcb3c0a4ea5e9e96ac1a5b0445eb661b1302f43ff31"
+      "version": "1.1.0",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "6ea2cad2ac1a1c8125140cdf5517945d968a86b33ed7d93d138e5638f0058317"
     },
     {
       "id": "src/components/admin/SystemVersion.tsx",
@@ -782,9 +794,9 @@
         "src/components/admin/UserRegistration.tsx"
       ],
       "kind": "page",
-      "version": "1.1.4",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "1c0c36c9b572c207730b19c2dd1ddc3331ffe8b6e7de6a34b8d2a8fff61126b3"
+      "version": "1.1.5",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "b819f74d58bb2a75c7dd45d678e4af366690b3c9915fc2f7d676931219f14853"
     },
     {
       "id": "src/components/admin/WestportQuery.tsx",
@@ -794,9 +806,9 @@
         "src/components/admin/WestportQuery.tsx"
       ],
       "kind": "page",
-      "version": "1.0.1",
-      "updatedAt": "2026-11-16T07:42:57.170Z",
-      "fingerprint": "5d8c45c768063cccb6d5e53552df189e46e6095b4fac3733aa579c0299f785e0"
+      "version": "1.0.2",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "a0b335a3872a66c03650f7fe91f7c0673ebdde04831242efec434d6ecc876666"
     },
     {
       "id": "src/components/admin/WestportQueryDetails.tsx",
@@ -878,9 +890,9 @@
         "src/components/customer/RegistrationPage.tsx"
       ],
       "kind": "page",
-      "version": "1.1.7",
-      "updatedAt": "2026-12-04T01:44:40.969Z",
-      "fingerprint": "fb3f46b7d6c67558c64e1a472f2c5afd42c77e5a429258f4260bcf018e1b0a7f"
+      "version": "1.1.8",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "9940441b9b17d6b824cbcaf24dce9532124b9f50fdd4da7e0ea40a11d8dd21a9"
     },
     {
       "id": "src/components/customer/TrackStatusPage.tsx",
@@ -890,9 +902,9 @@
         "src/components/customer/TrackStatusPage.tsx"
       ],
       "kind": "page",
-      "version": "1.1.0",
-      "updatedAt": "2026-10-24T19:40:01.321Z",
-      "fingerprint": "e90af6fe7b18c1ca7e3a45e15e03b2d58fcd39ea6480bbfceb3b835e752e5368"
+      "version": "1.1.1",
+      "updatedAt": "2026-12-21T17:00:37.944Z",
+      "fingerprint": "e79cfa521b2141fb702e0f664a4e2f71f9c8429bd5ef34a7f1c610412418a097"
     }
   ],
   "sourceFiles": {
@@ -905,7 +917,7 @@
     "api/external-user-access.ts": "6c06f5de5020618eb9add82e224bc328dcbf3022a3e86bf7e92d83dad9717684",
     "api/health.ts": "bd85c6a0ce4c58094322532e63cdfada9114c66bf81ce294b7ee7014399ff049",
     "api/mail.ts": "c65b7d9bbfe204ca9a11e4bf158e1bb8d29e33ec3c0b7beb0e7f2d08501127ad",
-    "api/registration.ts": "6a44d6166ac7d9236268a22dcee40f2feb48238c6fde1d98da11f7d4223e1314",
+    "api/registration.ts": "1d3660191e5525902d2473fe91580c1ec34eb9dec31946308f0be66dd9bf86e1",
     "api/scheduler/auto-register-cm.ts": "3d50a014bda2889d454fd9d41d2b35439fd08a555371f7c4d86afdc5461306d4",
     "api/snapshot.ts": "42e18f6192095a6134901928ff4e22fc3d1afe32dda1b17db2f5b34f64ead01a",
     "index.html": "a76d13c7cd586f58ca22fe4c6228c3f3150bc2eae91c0a8a4b7a3b3eecff200f",
@@ -983,13 +995,14 @@
     "server-handlers/northport/scan.ts": "d33d49f1ee7b6af5dfbce6b9dcec23b00d87a931c3031c70b767437514b919cd",
     "server-handlers/northport/scheduler-verification.ts": "8aa07aed0fbdb3910b87979b05ef48a3e9eed2d902315087006f0ba985400914",
     "server-handlers/np-query/handler.ts": "e499b06d1f3b4dc7a6397bde1aa920e58e3619066d9cb9e6aa9c236a460cfd52",
-    "server-handlers/np-query/parser.ts": "dd1f4d6eed4d30e0eca812971c154586f08b9e8d560370b0b438bee31c854aab",
+    "server-handlers/np-query/parser.ts": "fc6c181c2183445439525f7ad190b1e49bcc151c7c0fa195c54459528e61f4f8",
     "server-handlers/np-query/service.ts": "01ca618f23dbf90f20cc83f3f9bf40b3706162683b1f55f26e1846b34ee9249c",
     "server-handlers/profile.ts": "8d962972b874694a0b49cd66f9e7382fd7ecc6fcf60950d5274d9ded06085f02",
     "server-handlers/registration-uploads/automation.ts": "680f6e6572d43823d10c3c3c9e077026ed949bc3356208e5a20e870dd0fa8973",
     "server-handlers/registration-uploads/eligibility.ts": "58d85d5fdd92bc65efbaf3b96174d4c662d23db6b30582173f46b2671861f993",
     "server-handlers/registration-uploads/handler.ts": "9142a209362ee360df9f00a7c4af8018af73d66773c88af09712e616cc297caf",
     "server-handlers/registration/config.ts": "6b7c4f2016d268e8235a7c2873d1875511c9c4a088abd9699feaabfd0e9e3539",
+    "server-handlers/registration/edit.ts": "f96c41c0299bdeefa6bf6e939b74fe296069c63cc438c96b1225b9e9470f026e",
     "server-handlers/registration/lookup.ts": "62abd7ee52b4e3ef2397d0bfa2e526b368400ff4656f7c590a0ce2ab1a17b33d",
     "server-handlers/registration/status.ts": "753814e9b0d2570a96028c09cbe2ffb235155f717fcb30c6fbb1350488b210cd",
     "server-handlers/registration/submit.ts": "8acced5660ffc25adc88884fc54aa7339ff80cb702e0f633ab7e891f3fba0c04",
@@ -1009,7 +1022,7 @@
     "server-handlers/westport-query/details.ts": "fd79cdc705c3138d5dd7f51b3b2de71ed8d1b13047bc8bffe3b074b530cb1bd8",
     "server-handlers/westport-query/parser.ts": "cc38333e757286d85f581bd8d041432bac73dc065df6d7321afa00a0665a1a21",
     "server-handlers/westport-query/service.ts": "b1574914d18d17c155953bf38993f37dfffb0555035e7142150aa24813f840ae",
-    "server.ts": "dd5351c99ef6e1bdea3e95a61705302f6fa7e65323a018f0ed9abd44540299ad",
+    "server.ts": "896374a2ca819cbde1d3b3a66e257da91fd98420833e9f563879c2cc0e2e0944",
     "src/App.tsx": "4e835720c425745cecec868067f52f8db442dc63bc0f45b37e95d2bf75de5065",
     "src/assets/ports/README.md": "58a83c8133d385f45a55e1a205a17cb43bc1e5e595a1976c4791116b2e185847",
     "src/assets/ports/image-edit-prompts.md": "51326e16bc117a2725da449b22c74be25df4b457d79c64369a966e9279637ea6",
@@ -1059,7 +1072,7 @@
     "src/components/admin/AutoRegisterScheduledIndicator.tsx": "845b5b4fd119031608d6aa125217cbaeb90a1a79f0554604c1234e0367045416",
     "src/components/admin/CargoMoveScheduler.tsx": "0c72d668118bd8cea08ff4107947a2b2e2cca74e7684d82c7f8f01fb9ada8105",
     "src/components/admin/CompanyMaster.tsx": "c576e31c1ff12954073b4e6967adef407f4e89580c713df2e05108a25e9d7eb8",
-    "src/components/admin/ContainerQueryError.tsx": "971f613770d27e56d070fa0ae83888b8f04d555bb93df810b2a811796f66db06",
+    "src/components/admin/ContainerQueryError.tsx": "a4d473620935cb211b90d917980ab2b4a5d99e1d5688c513bdcf71c69ffc27f5",
     "src/components/admin/DeveloperSettings.tsx": "534c8fbba770850a738dfdb96aa04f772398285b665975fc459dff68f8ffab80",
     "src/components/admin/EmailTemplateManager.tsx": "8b55249e68f2d911da2d95c0815ad8c4f31750b9f275a00417b7317df345b631",
     "src/components/admin/ExcelExportCenter.tsx": "c3919e1711abf9797c139efba30d3a1388677fc91530027e88e42c5b12039371",
@@ -1070,21 +1083,22 @@
     "src/components/admin/NorthportRecovery.tsx": "fbab44ca418d1fcc744688ab801d057c30d3b4870ad61e132cfa64e4ee48a3c5",
     "src/components/admin/NorthportScannedFiles.tsx": "a7a9e777129c802b2d01a0d44e83e5b7239a8cc1fd185a1c807af9777beda8ad",
     "src/components/admin/NpExportIcon.tsx": "9007259954dc2e4ecbb0c5f6f034d3c0bc7189964782bd7f4712544f3a069108",
-    "src/components/admin/NpQuery.tsx": "939b946c31a24d2d890952b46075ee74d4d22d9cbeedda4505201be1c46e1c84",
+    "src/components/admin/NpQuery.tsx": "e82eb90d0297a80f291b8598ef38745a9cd8ffdad743dedc9450a308c6f7aeaa",
     "src/components/admin/NpQueryDetails.tsx": "1a349d2f321095a0a637ae98833410fd7ec920b1769b2eff34aa46b7fabb287a",
     "src/components/admin/NpQueryPermissions.tsx": "6e10a067054bbfdf233b7569953bd8fe81857125ce8d1991860caf97335ec955",
     "src/components/admin/NpQueryRecord.tsx": "7a4743f5254644c2e0d2813433edbb046fb945e18b459c58a8f9af95a74d8e54",
     "src/components/admin/PdfAttachmentIcon.tsx": "4b65ea388a582c838e1782957115244f628de17b2f056cbae9ba39ef41afcc7d",
     "src/components/admin/PortDepotConfig.tsx": "0e0fb6700ba437b0709f80b51eb49e95337d6030a5fefef2bccdff66efed8bf6",
     "src/components/admin/QueueCompanyName.tsx": "74548bb8e444391a5a9bc057ec4d97a071287bce3450a0fd98f29ad4d5aaac53",
+    "src/components/admin/RegistrationEditDialog.tsx": "827aeb33ad1ee80196da717118fffea1fa3449e840b00e8a1b0c2cd32841a488",
     "src/components/admin/RegistrationReference.tsx": "a0d456a0bb2d16f6f1582f3565f0cf59b7a0b7782c4848f966949cb809f21692",
     "src/components/admin/RichTextEmailEditor.tsx": "f3d60a9f29771e11b8918e6bcddf7dfb6456a123028cb2732c22b8858141ed2c",
     "src/components/admin/SchemaMappingInspector.tsx": "b15f2621134ebf78526030f0bd91e8c0aa4c17c2e49836564223155c5f09e91d",
     "src/components/admin/SubmissionDetailModal.tsx": "68a7b49f1878f067d4295fa2ec4c75879400838a13902bc13a06ecc30b41cb12",
-    "src/components/admin/SubmissionsList.tsx": "08f49df2e0a8c481a7855d04bca568aa4a7ea9118f700b4639aa6852f2ead5a4",
+    "src/components/admin/SubmissionsList.tsx": "36e8a8bd786a898b3705be754844f03b17b4bda4ed63b030c4d5130600447dc6",
     "src/components/admin/SystemVersion.tsx": "d1cba88c32a1f3a796a1719e23abcc141953ec4ec20be9dc809bad81d30ba822",
     "src/components/admin/UserRegistration.tsx": "43be6e51f0dc279f3b185da1d391fe3118af73a82c82e73c443dbd2891763786",
-    "src/components/admin/WestportQuery.tsx": "e3370fdccc8b23905fa24d43f35221a3352554adb949f54e48a19a213228ced5",
+    "src/components/admin/WestportQuery.tsx": "a960b97e821642c7e98766d767f89d17e02c92cd8e312df9be4b69fc55a8bc00",
     "src/components/admin/WestportQueryDetails.tsx": "6cd0a6e4c45d7d044eec4ec5c160504fa34991f7b4c753838ea4a4fbeb53e0b3",
     "src/components/auth/LoginPage.tsx": "b3a80fb8dbca5fe5e3ac078cc7ad97bef6f255d99cfa470bd89e85050c28e009",
     "src/components/auth/PasswordResetPage.tsx": "2d7b0bea5510275f8aa16eb7980ae9cbfa2c841e761b50f1572195e9a96e3b16",
@@ -1121,7 +1135,7 @@
     "src/constants/companyLocations.ts": "8d2b5675aec95c90d7bd1c3582150e459008afb52ab3f5e68feb9b478385ec99",
     "src/constants/versions.ts": "87dab1269d27cb08f25d8eb288b7f62f70a325b91c1de420d652fc8ed35bc0e9",
     "src/hooks/useAdminDisplaySize.ts": "84d54d56e06bfb17e86d876dc9ba9b71c30cef40dd36b80ce70bc1129a91eb20",
-    "src/index.css": "0b65766abd8e400fe1e5d0a8a4cb5029335fe796ca3542a984bcf298454d0e48",
+    "src/index.css": "81e0bfce1e225b6299e0a6196afe92053c3293e9cc29ca7b1567b8a3aa2b99cd",
     "src/main.tsx": "f3d828b9fc5f49d6f93c3c84afb280871bd33e4af89edc020c0d57eb561c9dcb",
     "src/mammoth-browser.d.ts": "2e00349bdbb1a6c760d2d7ea1a73d5c4af74ff5b71e56a80630c41000ddf9a54",
     "src/services/auth.ts": "bea2edaa4e2ba497755a4a0acd16accf85f23d8efe05beeba882d548436ed879",
@@ -1151,12 +1165,12 @@
     "src/services/registration.ts": "c6e8c3e17e11ffcbb7ef2aef58e15780bc60f4d36aa2127da4898af3d41642f3",
     "src/services/registrationEmail.ts": "1202c9b49e55b8219c9c9e4666729d43a8365e802215104995e03ae60b53e985",
     "src/services/registrationUploads.ts": "7c1c1aa077a1c12a29f7b47aeacfe19cab926e1cf4c350cf8eed6bf0e22575d0",
-    "src/services/storage.ts": "d11a5ac1fbcd649ec6dcefaf16a1d4847ccce21388e16bd302417ea9460259bc",
+    "src/services/storage.ts": "6d29ba2ae98f154773a41605c3f4c6e0e300874df3bd1961d47438a7062607a5",
     "src/services/supabase.ts": "dd8f15d28f175fd60c81d046274bf6118a3e5c28ffd1305ff05f898336dfb18c",
     "src/services/supabaseAuth.ts": "8054b4cef823bf1c37983513b4dcf291d608fbb6f7368954854fed95d01641cb",
     "src/services/westportPresentation.ts": "f8096edf6074db374bd2a3a6da206f769216dcb3918c9aa0e7f7b29b493d7e1c",
     "src/services/westportQuery.ts": "56f55883b62ae826f1c2407c10538019aa6bd1c718de3046d9a6023cc180929f",
-    "src/types/index.ts": "738a11027db073570326ce0d5acd54769f777a175f688efc45c12cce05fa50bd",
+    "src/types/index.ts": "3b80c3762c86c070915f1153d9dfb5c3b10a7e95d975003880509d3b9e4f0845",
     "src/types/northport.ts": "e3c8258679cad41e79102a703427f615d7208609e1789619d6b304ead40cbd0b",
     "src/types/registration-upload.ts": "d838085424edf20591a53b1c515bd13bdddf7757e4505586caf1868d08323331",
     "src/types/scheduler.ts": "8668a45208ae05c8817396530baa654f93930b476c37d379c8ada646464ed88a",
@@ -1253,11 +1267,327 @@
     "supabase/migrations/20261102040000_northport_remove_failed_history.sql": "785de29e0b5576b74adad129e0da3554dbc93e9569e0b6ab2e57f55aa2bce680",
     "supabase/migrations/20261118010000_northport_export_verification.sql": "8d195084fa9ac53e9910f2dde78a8a6135a67447d1120cfc5db5b1b0903174ee",
     "supabase/migrations/20261204000000_registration_upload_manual_completion.sql": "309106dbcf645ab1dc9dac09acda8dbdef45eb1a88540bc28ba070e49d646858",
+    "supabase/migrations/20261222000000_edit_registration_cargomove_id.sql": "ecef1c95d6074b7a334978bfdf5cbf5c98bb5f4696a328dafa93c6c5fdb69d3e",
     "supabase/patches/20261022_tclu2294366_success.sql": "6911436a7ea1747e566f735f85a863fcabaab7df69acee041ba1bedc2053fa85",
     "supabase/setup-auto-register-cm-cron.sql": "92c0c1074a9b00ad84b4cdf724d8754570fdadd72dc931aab14879c9838fb13f",
     "vite.config.ts": "167e03f4e2c3298d4e3cbe61c5c1f8712073bf15d56c63d992827e99d3b7601b"
   },
   "history": [
+    {
+      "sourceCommit": "d72116e967464b88fc976fec610ccb6388d5642e",
+      "pushedBy": "lumoratechent-beep",
+      "commits": [
+        {
+          "sha": "d72116e967464b88fc976fec610ccb6388d5642e",
+          "author": "cargomovemy",
+          "subject": "Improve container query and add pending registration editing"
+        }
+      ],
+      "authors": [
+        "cargomovemy"
+      ],
+      "version": "1.17.0",
+      "previousVersion": "1.16.3",
+      "date": "2026-12-21T17:00:37.944Z",
+      "summary": "Added pages or tools",
+      "files": [
+        "api/registration.ts",
+        "server-handlers/np-query/parser.ts",
+        "server-handlers/registration/edit.ts",
+        "server.ts",
+        "src/components/admin/ContainerQueryError.tsx",
+        "src/components/admin/NpQuery.tsx",
+        "src/components/admin/RegistrationEditDialog.tsx",
+        "src/components/admin/SubmissionsList.tsx",
+        "src/components/admin/WestportQuery.tsx",
+        "src/index.css",
+        "src/services/storage.ts",
+        "src/types/index.ts",
+        "supabase/migrations/20261222000000_edit_registration_cargomove_id.sql"
+      ],
+      "changes": [
+        {
+          "id": "account-settings",
+          "name": "Account Settings",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.5.5",
+          "to": "1.5.6"
+        },
+        {
+          "id": "admin",
+          "name": "Admin Page",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.5.5",
+          "to": "1.5.6"
+        },
+        {
+          "id": "auto-mail",
+          "name": "Auto Mail",
+          "kind": "tool",
+          "action": "updated",
+          "from": "1.1.6",
+          "to": "1.1.7"
+        },
+        {
+          "id": "developer",
+          "name": "Dev Page",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.5.5",
+          "to": "1.5.6"
+        },
+        {
+          "id": "queue-done",
+          "name": "Registration Queue / Closed / Done",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "queue-pending",
+          "name": "Registration Queue / Pending",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "queue-rejected",
+          "name": "Registration Queue / Rejected",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "registration",
+          "name": "Cargomove Registration",
+          "kind": "tool",
+          "action": "updated",
+          "from": "1.2.0",
+          "to": "1.2.1"
+        },
+        {
+          "id": "registration-company",
+          "name": "Company Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.0",
+          "to": "1.1.1"
+        },
+        {
+          "id": "registration-confirmation",
+          "name": "Registration Confirmation",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.9",
+          "to": "1.1.0"
+        },
+        {
+          "id": "registration-driver",
+          "name": "Driver Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.9",
+          "to": "1.1.0"
+        },
+        {
+          "id": "registration-trailer",
+          "name": "Trailer Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.9",
+          "to": "1.1.0"
+        },
+        {
+          "id": "registration-vehicle",
+          "name": "Vehicle Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.9",
+          "to": "1.1.0"
+        },
+        {
+          "id": "src/components/admin/AdminDashboard.tsx",
+          "name": "Registration Dashboard",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.4",
+          "to": "1.1.5"
+        },
+        {
+          "id": "src/components/admin/AdminUser.tsx",
+          "name": "Admin Users",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.0",
+          "to": "1.1.1"
+        },
+        {
+          "id": "src/components/admin/AdminUserCreate.tsx",
+          "name": "Create Admin User",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.0",
+          "to": "1.1.1"
+        },
+        {
+          "id": "src/components/admin/AutoEmailConfig.tsx",
+          "name": "Auto Email Config",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.9",
+          "to": "1.1.0"
+        },
+        {
+          "id": "src/components/admin/AutoMail.tsx",
+          "name": "Auto Mail",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.5",
+          "to": "1.1.6"
+        },
+        {
+          "id": "src/components/admin/AutoMailIncomingSettings.tsx",
+          "name": "Auto Mail Incoming Settings",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.7",
+          "to": "1.0.8"
+        },
+        {
+          "id": "src/components/admin/AutoMailScopePicker.tsx",
+          "name": "Auto Mail Scope Picker",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.5",
+          "to": "1.0.6"
+        },
+        {
+          "id": "src/components/admin/AutoRegisterCm.tsx",
+          "name": "Auto Register Cm",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.5",
+          "to": "1.0.6"
+        },
+        {
+          "id": "src/components/admin/CompanyMaster.tsx",
+          "name": "Company List",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "src/components/admin/ContainerQueryError.tsx",
+          "name": "Container Query Error",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.0",
+          "to": "1.0.1"
+        },
+        {
+          "id": "src/components/admin/DeveloperSettings.tsx",
+          "name": "Dev Setting",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.0",
+          "to": "1.1.1"
+        },
+        {
+          "id": "src/components/admin/ExcelExportCenter.tsx",
+          "name": "Excel Export",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.0",
+          "to": "1.1.1"
+        },
+        {
+          "id": "src/components/admin/NpQuery.tsx",
+          "name": "Np Query",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.2",
+          "to": "1.0.3"
+        },
+        {
+          "id": "src/components/admin/PortDepotConfig.tsx",
+          "name": "Ports & Depots",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.9",
+          "to": "1.1.0"
+        },
+        {
+          "id": "src/components/admin/QueueCompanyName.tsx",
+          "name": "Queue Company Name",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.1",
+          "to": "1.0.2"
+        },
+        {
+          "id": "src/components/admin/RegistrationEditDialog.tsx",
+          "name": "Registration Edit Dialog",
+          "kind": "page",
+          "action": "added",
+          "from": null,
+          "to": "1.0.0"
+        },
+        {
+          "id": "src/components/admin/RegistrationReference.tsx",
+          "name": "Registration Reference",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.4",
+          "to": "1.0.5"
+        },
+        {
+          "id": "src/components/admin/SchemaMappingInspector.tsx",
+          "name": "Excel Mapping",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.9",
+          "to": "1.1.0"
+        },
+        {
+          "id": "src/components/admin/UserRegistration.tsx",
+          "name": "User Access Registration",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.4",
+          "to": "1.1.5"
+        },
+        {
+          "id": "src/components/admin/WestportQuery.tsx",
+          "name": "Westport Query",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.1",
+          "to": "1.0.2"
+        },
+        {
+          "id": "src/components/customer/RegistrationPage.tsx",
+          "name": "Registration",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.7",
+          "to": "1.1.8"
+        },
+        {
+          "id": "src/components/customer/TrackStatusPage.tsx",
+          "name": "Track Status",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.0",
+          "to": "1.1.1"
+        }
+      ]
+    },
     {
       "sourceCommit": "c8599d802c022bb81660fd23dc069dba1b5dceb5",
       "pushedBy": "lumoratechent-beep",
