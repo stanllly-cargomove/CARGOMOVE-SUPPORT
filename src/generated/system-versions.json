@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.17.2",
-  "updatedAt": "2026-12-28T05:25:10.889Z",
+  "version": "1.17.3",
+  "updatedAt": "2026-12-28T10:33:49.661Z",
   "entries": [
     {
       "id": "account-settings",
@@ -998,7 +998,7 @@
     "server-handlers/np-query/parser.ts": "fc6c181c2183445439525f7ad190b1e49bcc151c7c0fa195c54459528e61f4f8",
     "server-handlers/np-query/service.ts": "01ca618f23dbf90f20cc83f3f9bf40b3706162683b1f55f26e1846b34ee9249c",
     "server-handlers/profile.ts": "8d962972b874694a0b49cd66f9e7382fd7ecc6fcf60950d5274d9ded06085f02",
-    "server-handlers/registration-uploads/automation.ts": "59a3dd172b1c5e4698b6313837f477c8eed480f01ba3a309b5d828ba21ff9264",
+    "server-handlers/registration-uploads/automation.ts": "64ac2df096f51d30582214df31339d34116bb690495f1def8a08b3a5c8834ed8",
     "server-handlers/registration-uploads/eligibility.ts": "58d85d5fdd92bc65efbaf3b96174d4c662d23db6b30582173f46b2671861f993",
     "server-handlers/registration-uploads/handler.ts": "d8fe19f1e7cf45c66457d3589ec96d5642cd38e663a78efd29de3fd30c7dacab",
     "server-handlers/registration/config.ts": "6b7c4f2016d268e8235a7c2873d1875511c9c4a088abd9699feaabfd0e9e3539",
@@ -1274,6 +1274,28 @@
     "vite.config.ts": "167e03f4e2c3298d4e3cbe61c5c1f8712073bf15d56c63d992827e99d3b7601b"
   },
   "history": [
+    {
+      "sourceCommit": "c4bd5a9e6f5f0d975c7f05849b4dbb31ea8ab1c1",
+      "pushedBy": "lumoratechent-beep",
+      "commits": [
+        {
+          "sha": "c4bd5a9e6f5f0d975c7f05849b4dbb31ea8ab1c1",
+          "author": "cargomovemy",
+          "subject": "Retry safe CargoMove upload preparation steps and report the failing stage"
+        }
+      ],
+      "authors": [
+        "cargomovemy"
+      ],
+      "version": "1.17.3",
+      "previousVersion": "1.17.2",
+      "date": "2026-12-28T10:33:49.661Z",
+      "summary": "Updated existing pages, tools or shared system files",
+      "files": [
+        "server-handlers/registration-uploads/automation.ts"
+      ],
+      "changes": []
+    },
     {
       "sourceCommit": "a7458958accb38eaeb26aa47e99a68a403246931",
       "pushedBy": "lumoratechent-beep",
