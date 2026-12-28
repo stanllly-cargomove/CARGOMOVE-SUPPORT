@@ -473,6 +473,42 @@ test('merged uploads filter incomplete references, share a single file and stay 
   }
 });
 
+test('a zero-success driver rejection permits a fresh attempt with the slash preserved and the old file excluded', async () => {
+  const f = await fixture();
+  try {
+    for (const name of ['20261025010000_registration_upload_batches.sql', '20261204000000_registration_upload_manual_completion.sql',
+      '20261223000000_registration_upload_row_results.sql'])
+      await f.db.exec(readFileSync(new URL('../supabase/migrations/' + name, import.meta.url), 'utf8'));
+    await f.db.exec(`update registration_submissions set data=jsonb_set(data,'{drivers,0,name}','"Fixture A/L Driver"') where id='driver'`);
+    const begin = async () => {
+      const result = await f.rpc('begin_registration_upload_batch', { p_actor: actor, p_submission_ids: ['driver'] });
+      assert.equal(result.error, null);
+      return result.data;
+    };
+    const first = await begin();
+    const rejected = { _id: 'old', original_name: first.job.filename, status: 'error',
+      message: { error: 'SuccessCount: 0, ErrorCount: 1. Errors: Row 2: NAME rejected' } };
+    const failure = verifyUploadRows([rejected], { ...first.job, expected_rows: 1 });
+    const transition = async (state: string, token: string, extra = {}) => {
+      const result = await f.rpc('transition_registration_upload_batch', { p_id: first.job.id, p_token: token,
+        p_state: state, p_message: state, ...extra });
+      assert.equal(result.error, null);
+    };
+    await transition('UPLOADING', first.token, { p_expected_rows: 1 });
+    await transition('UPLOADED', first.token);
+    const claim = await f.rpc('claim_registration_upload_batch', { p_actor: actor, p_id: first.job.id });
+    await transition(failure.state, claim.data.token, { p_success_count: failure.successCount, p_error_count: failure.errorCount, p_upload_id: 'old' });
+    const retry = await begin();
+    assert.notEqual(retry.job.id, first.job.id);
+    assert.equal(retry.job.filename, first.job.filename);
+    assert.equal(retry.submissions[0].data.drivers[0].name, 'Fixture A/L Driver');
+    const result = verifyUploadRows([rejected, { _id: 'new', original_name: retry.job.filename, status: 'success',
+      message: { success: 'SuccessCount: 1, ErrorCount: 0' } }], { ...retry.job, expected_rows: 1, existing_upload_ids: ['old'] });
+    assert.equal(result.state, 'SUCCESS');
+    assert.equal(result.uploadId, 'new');
+  } finally { await f.db.close(); }
+});
+
 test('partial workbooks require complete row evidence before verifying individual references', async () => {
   const f = await fixture();
   try {

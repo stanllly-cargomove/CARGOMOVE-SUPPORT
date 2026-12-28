@@ -57,12 +57,33 @@ export function verifyUploadRows(results: unknown[], job: UploadIdentity): Verif
   return { ...details, state: 'UNKNOWN', message: 'CargoMove returned an unrecognized file status. Check the existing upload before retrying.' };
 }
 
-async function portal<T>(credentials: Credentials, work: (page: Page, armUpload: () => void) => Promise<T>, launch = launchBrowser, budgetMs = 65000): Promise<T> {
+class PortalHttpError extends Error {
+  constructor(readonly status: number) { super(`HTTP ${status}`); }
+}
+
+// Only wrap browser startup and read-only operations. Never repeat a login,
+// database transition or upload, even if its response was lost.
+async function retryRead<T>(read: () => Promise<T>, deadline: number): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof PortalHttpError && error.status < 500 && error.status !== 408) throw error;
+    if (Date.now() + 5000 >= deadline) throw error;
+    await new Promise(resolve => setTimeout(resolve, 750));
+    if (Date.now() >= deadline) throw error;
+    return read();
+  }
+}
+
+async function portal<T>(credentials: Credentials, work: (page: Page, armUpload: () => void) => Promise<T>, launch = launchBrowser, budgetMs = 65000,
+  stage: (step: string) => void = () => {}): Promise<T> {
+  const deadline = Date.now() + budgetMs;
   let browser: Browser | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let expired = false;
   const execute = async () => {
-    const launched = await launch();
+    stage('starting the server browser');
+    const launched = await retryRead(launch, deadline);
     if (expired) { await launched.close().catch(() => {}); throw new Error('Browser deadline expired'); }
     browser = launched;
     const context = await browser.newContext({ serviceWorkers: 'block', timezoneId: 'Asia/Kuala_Lumpur' });
@@ -85,17 +106,25 @@ async function portal<T>(credentials: Credentials, work: (page: Page, armUpload:
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     page.setDefaultNavigationTimeout(20000);
-    await page.goto(ORIGIN, { waitUntil: 'domcontentloaded' });
+    const navigate = (url: string) => retryRead(async () => {
+      const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
+      if (!response?.ok()) throw new PortalHttpError(response?.status() ?? 0);
+    }, deadline);
+    stage('opening the CargoMove login page');
+    await navigate(ORIGIN);
+    stage('finding the CargoMove login form');
     const form = page.locator(`form[action="${ORIGIN}/user/login"]`);
     await form.locator('#materialFormUsername').fill(credentials.username);
     await form.locator('#materialFormLoginPasswordEx').fill(credentials.password);
+    stage('signing in to CargoMove');
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
       form.locator('button[type="submit"]').click(),
     ]);
     if (new URL(page.url()).origin !== ORIGIN || await page.locator('input[type="password"]').count()) throw new Error();
-    const response = await page.goto(ENTRY, { waitUntil: 'domcontentloaded' });
-    if (!response?.ok() || new URL(page.url()).origin !== ORIGIN || new URL(page.url()).pathname !== '/administration/data_entry'
+    stage('opening CargoMove Data Entry');
+    await navigate(ENTRY);
+    if (new URL(page.url()).origin !== ORIGIN || new URL(page.url()).pathname !== '/administration/data_entry'
       || await page.locator('input[type="password"]').count()) throw new Error();
     return await work(page, () => { if (expired) throw new Error('Upload deadline expired'); armed = true; });
   };
@@ -114,21 +143,37 @@ async function portal<T>(credentials: Credentials, work: (page: Page, armUpload:
 export async function uploadWorkbook(credentials: Credentials, job: UploadIdentity, buffer: Buffer,
   beforeUpload: (evidence?: { existingUploadIds: string[]; startedAt: string }) => Promise<void>, launch = launchBrowser, budgetMs = 65000): Promise<UploadResult> {
   let dispatched = false;
+  let step = 'validating the workbook filename and type';
+  const deadline = Date.now() + budgetMs;
   try {
     if (!['vehicle', 'trailer', 'driver'].includes(job.entity) || !/^[A-Za-z0-9_ .:\-]+\.xlsx$/.test(job.filename)) throw new Error();
     return await portal(credentials, async (page, armUpload) => {
+      step = 'selecting Malaysia in Data Entry';
       await page.locator('#jmd-country').selectOption('MY');
+      step = `opening the ${job.entity} tab`;
       await page.locator(`a[href="#pane-${job.entity}"]`).click();
       const pane = page.locator(`#pane-${job.entity}`);
       await pane.waitFor({ state: 'visible' });
+      step = 'attaching the workbook';
       await pane.locator(`#file-${job.entity}`).setInputFiles({ name: job.filename, mimeType: MIME, buffer });
-      const baseline = await page.evaluate(async ({ endpoint, entity }) => {
-        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ entity, country: 'MY' }).toString() });
-        if (!response.ok) throw new Error('Listing unavailable');
-        const data = await response.json();
-        if (!data.state || !Array.isArray(data.results)) throw new Error('Listing unavailable');
-        return data.results.map((row: { _id?: unknown }) => String(row._id || '')).filter(Boolean);
-      }, { endpoint: LIST, entity: job.entity });
+      step = 'reading CargoMove Recent uploads';
+      const baseline = await retryRead(async () => {
+        const listing = await page.evaluate(async ({ endpoint, entity }) => {
+          const response = await fetch(endpoint, {
+            method: 'POST', signal: AbortSignal.timeout(10000),
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ entity, country: 'MY' }).toString(),
+          });
+          if (!response.ok) return { status: response.status };
+          const data = await response.json();
+          if (!data.state || !Array.isArray(data.results)) throw new Error('Listing unavailable');
+          return { ids: data.results.map((row: { _id?: unknown }) => String(row._id || '')).filter(Boolean) };
+        }, { endpoint: LIST, entity: job.entity });
+        if (listing.status !== undefined) throw new PortalHttpError(listing.status);
+        return listing.ids;
+      }, deadline);
+      if (Date.now() >= deadline) throw new Error();
+      step = 'saving the upload record';
       await beforeUpload({ existingUploadIds: baseline, startedAt: new Date().toISOString() });
       dispatched = true;
       armUpload();
@@ -140,11 +185,13 @@ export async function uploadWorkbook(credentials: Credentials, job: UploadIdenti
       if (response.ok() && [true, 1].includes(body?.state)) return { state: 'UPLOADED', message: 'File uploaded to CargoMove. Preparing processing.' };
       if (body?.state === false) return { state: 'FAILED', message: `Failed to upload this file in CargoMove. ${cleanMessage(body.message)}` };
       return { state: 'UNKNOWN', message: 'CargoMove upload acceptance could not be confirmed. Check the existing file before retrying.' };
-    }, launch, budgetMs);
-  } catch {
+    }, launch, budgetMs, value => { step = value; });
+  } catch (error) {
+    const detail = error instanceof PortalHttpError ? ` (HTTP ${error.status})`
+      : Date.now() >= deadline || error instanceof Error && error.name === 'TimeoutError' ? ' (timed out)' : '';
     return dispatched
       ? { state: 'UNKNOWN', message: 'The CargoMove upload response was interrupted. Check the existing file before retrying.' }
-      : { state: 'FAILED', message: 'Failed to upload this file in CargoMove. The browser or login could not complete; no upload was sent.', retryable: true };
+      : { state: 'FAILED', message: `Failed while ${step}${detail}. No upload was sent. Retry from the queue.`, retryable: true };
   }
 }
 

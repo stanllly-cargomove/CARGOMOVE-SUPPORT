@@ -67,6 +67,7 @@ test('browser startup failures are retryable only before any upload dispatch mar
     { entity: 'driver', filename: 'CMREG1_DRIVER.xlsx', expected_rows: 1 }, Buffer.from('offline'),
     async () => { marked = true; }, async () => { throw new Error('Temporary browser startup failure'); });
   assert.equal(result.state, 'FAILED');
+  assert.match(result.message, /starting the server browser/);
   assert.equal(result.retryable, true);
   assert.equal(marked, false);
 });
@@ -75,7 +76,8 @@ test('Playwright selects each pane, attaches the workbook, reads a locked picker
   for (const entity of ['vehicle', 'trailer', 'driver']) {
     const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['REGISTRATION'], ['T/123']]), 'Sheet1');
     const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-    let marker = 0, uploads = 0, aborted = 0;
+    let marker = 0, uploads = 0, aborted = 0, listings = 0, logins = 0;
+    let failure = '';
     const filename = `CMREG400001 - CMREG400019_${entity.toUpperCase()}_ BY:cargomove-register.vercel.app.xlsx`;
     const launch = async () => {
       const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -89,8 +91,16 @@ test('Playwright selects each pane, attaches the workbook, reads a locked picker
             const request = route.request(), url = new URL(request.url());
             assert.equal(url.origin, 'https://www.cargomove.my');
             // Avoid redirects: browser redirect requests can bypass route interception.
-            if (url.pathname === '/user/login') return route.fulfill({ contentType: 'text/html', body: 'Authenticated fixture' });
-            if (url.pathname === '/administration/data_entry_uploads_list_ajax') return route.fulfill({ json: { state: true, results: [] } });
+            if (url.pathname === '/user/login') {
+              logins++;
+              return route.fulfill({ contentType: 'text/html', body: 'Authenticated fixture' });
+            }
+            if (url.pathname === '/administration/data_entry_uploads_list_ajax') {
+              listings++;
+              if (failure === 'forbidden') return route.fulfill({ status: 403 });
+              if (entity === 'driver' && listings === 1) return route.fulfill({ status: 503 });
+              return route.fulfill({ json: { state: true, results: [{ _id: 'old-error', original_name: filename }] } });
+            }
             if (url.pathname === '/administration/data_entry_upload_ajax') {
               assert.equal(marker, 1, 'Persist dispatch intent before the browser can submit');
               uploads++;
@@ -119,7 +129,26 @@ test('Playwright selects each pane, attaches the workbook, reads a locked picker
       };
       return browser;
     };
-    const result = await uploadWorkbook({ username: 'fixture', password: 'fixture' }, { entity, filename, expected_rows: 1 }, buffer, async () => { marker++; }, launch);
-    assert.equal(result.state, 'UPLOADED'); assert.equal(uploads, 1); assert.ok(aborted >= 2);
+    const run = () => uploadWorkbook({ username: 'fixture', password: 'fixture' }, { entity, filename, expected_rows: 1 }, buffer, async evidence => {
+      assert.deepEqual(evidence?.existingUploadIds, ['old-error']);
+      marker++;
+      if (failure === 'save') throw new Error('private database details');
+    }, launch);
+    const result = await run();
+    assert.equal(result.state, 'UPLOADED', result.message); assert.equal(uploads, 1); assert.ok(aborted >= 2);
+    assert.equal(listings, entity === 'driver' ? 2 : 1);
+    assert.equal(logins, 1);
+    if (entity === 'driver') {
+      failure = 'forbidden';
+      assert.match((await run()).message, /Recent uploads .*HTTP 403/);
+      assert.equal(listings, 3);
+      failure = 'save';
+      const failed = await run();
+      assert.match(failed.message, /saving the upload record/);
+      assert.doesNotMatch(failed.message, /private/);
+      assert.equal(marker, 2);
+      assert.equal(uploads, 1);
+      assert.equal(logins, 3);
+    }
   }
 });
