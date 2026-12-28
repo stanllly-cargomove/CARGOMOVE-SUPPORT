@@ -7,7 +7,6 @@ import {
   decryptRefreshToken,
   exchangeRefreshToken,
   noStore,
-  publicError,
   requireAdmin,
   emailHtmlToText,
   sanitizeEmailHtml,
@@ -112,18 +111,23 @@ export default async function sendEmail(request: any, response: any) {
     return response.status(502).json({ error: logError.message });
   }
 
+  let errorCode = 'ATTACHMENT_DOWNLOAD_FAILED';
+  let message = 'Check the attachments in Registration Templates. An attachment could not be downloaded or its size changed.';
+  let deliveryStatus = 'NOT_SENT';
   try {
-    if (!supabaseUrl || !serviceRoleKey) throw new Error('Supabase Storage is not configured.');
+    if (attachmentMetadata.length && (!supabaseUrl || !serviceRoleKey)) throw new Error('Supabase Storage is not configured.');
     const attachments = [];
     let downloadedBytes = 0;
     for (const attachment of attachmentMetadata) {
       const encodedPath = attachment.path.split('/').map(encodeURIComponent).join('/');
       const fileResponse = await fetch(`${supabaseUrl}/storage/v1/object/${EMAIL_ATTACHMENT_BUCKET}/${encodedPath}`, {
-        headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
+        signal: AbortSignal.timeout(15_000),
+        headers: { apikey: serviceRoleKey!, Authorization: `Bearer ${serviceRoleKey}` },
       });
       if (!fileResponse.ok) throw new Error(`Attachment is unavailable: ${attachment.name}`);
       const contentLength = Number(fileResponse.headers.get('content-length') || 0);
-      if (contentLength && (contentLength !== attachment.size || downloadedBytes + contentLength > 15 * 1024 * 1024)) {
+      // Content-Length can describe compressed bytes. Always verify the decoded file below.
+      if (!fileResponse.headers.has('content-encoding') && contentLength && contentLength !== attachment.size) {
         throw new Error(`Attachment size changed: ${attachment.name}`);
       }
       const data = Buffer.from(await fileResponse.arrayBuffer());
@@ -132,16 +136,41 @@ export default async function sendEmail(request: any, response: any) {
       if (data.length !== attachment.size) throw new Error(`Attachment size changed: ${attachment.name}`);
       attachments.push({ ...attachment, data });
     }
-    const accessToken = await exchangeRefreshToken(decryptRefreshToken(connection));
+    errorCode = 'GMAIL_TOKEN_DECRYPT_FAILED';
+    message = 'Cannot read the saved Gmail credentials. Check the token encryption key or reconnect Gmail.';
+    const refreshToken = decryptRefreshToken(connection);
+    errorCode = 'GMAIL_TOKEN_REFRESH_FAILED';
+    message = 'Gmail authentication failed. Check the registration Gmail connection.';
+    const accessToken = await exchangeRefreshToken(refreshToken, 10_000);
+    errorCode = 'MESSAGE_PREPARATION_FAILED';
+    message = 'Could not prepare the email. Check the sender and template.';
+    const raw = createRawMessage(connection.email, recipient, subject, messageBody, attachments);
+    errorCode = 'GMAIL_SEND_UNCERTAIN';
+    deliveryStatus = 'UNKNOWN';
+    message = 'Gmail did not confirm delivery. Check Gmail Sent before retrying.';
     const gmailResponse = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
       method: 'POST',
+      signal: AbortSignal.timeout(15_000),
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ raw: createRawMessage(connection.email, recipient, subject, messageBody, attachments) }),
+      body: JSON.stringify({ raw }),
     });
     const gmailMessage = await gmailResponse.json().catch(() => ({}));
-    if (!gmailResponse.ok || !gmailMessage.id) throw new Error(String(gmailMessage.error?.status || gmailMessage.error?.message || 'gmail_send_failed'));
+    if (!gmailResponse.ok || !gmailMessage.id) {
+      const status = gmailResponse.status;
+      if (status >= 400 && status < 500 && status !== 408) {
+        errorCode = `GMAIL_HTTP_${status}`;
+        deliveryStatus = 'NOT_SENT';
+        const reason = gmailMessage.error?.errors?.[0]?.reason;
+        const hint = status === 429 || ['rateLimitExceeded', 'userRateLimitExceeded', 'dailyLimitExceeded'].includes(reason)
+          ? 'Sending limit reached. Try again later.'
+          : status === 401 || status === 403 ? 'Check Gmail permissions and reconnect the account.'
+          : 'Check the recipients and template attachments.';
+        message = `Gmail rejected the email (HTTP ${status}). ${hint}`;
+      }
+      throw new Error(errorCode);
+    }
     const sentAt = new Date().toISOString();
-    await Promise.all([
+    const records = await Promise.allSettled([
       client.from('email_logs').update({
         status: 'SENT',
         sent_at: sentAt,
@@ -150,15 +179,25 @@ export default async function sendEmail(request: any, response: any) {
       }).eq('id', log.id),
       client.from('external_user_access').update({ email_status: 'SENT', email_sent: 1 }).eq('id', user.id),
     ]);
-    response.json({ status: 'SENT', sentAt, gmailMessageId: gmailMessage.id });
+    const warning = records.some(record => record.status === 'rejected' || record.value.error)
+      ? 'Email sent, but the delivery record could not be saved. Do not resend.' : undefined;
+    response.json({ status: 'SENT', sentAt, gmailMessageId: gmailMessage.id, warning });
   } catch (error) {
-    const message = publicError(error);
-    console.error('Gmail send failed:', message);
+    if (errorCode === 'GMAIL_TOKEN_REFRESH_FAILED' && error instanceof Error) {
+      if (error.message === 'invalid_grant') {
+        errorCode = 'GMAIL_RECONNECT_REQUIRED';
+        message = 'Gmail authorization expired or was revoked. Reconnect the registration Gmail account.';
+      } else if (['invalid_client', 'gmail_oauth_not_configured'].includes(error.message)) {
+        errorCode = 'GMAIL_OAUTH_CONFIG_INVALID';
+        message = 'Check the registration Gmail OAuth client ID and secret.';
+      }
+    }
+    console.error('User registration email failed:', errorCode);
     await Promise.all([
-      client.from('email_logs').update({ status: 'FAILED', error_code: 'GMAIL_SEND_FAILED', error_message: message }).eq('id', log.id),
+      client.from('email_logs').update({ status: 'FAILED', error_code: errorCode, error_message: message }).eq('id', log.id),
       client.from('external_user_access').update({ email_status: 'FAILED', email_sent: 0 }).eq('id', user.id),
-      client.from('gmail_connections').update({ last_error_code: message }).eq('id', 'system'),
+      errorCode.startsWith('GMAIL_') && client.from('gmail_connections').update({ last_error_code: errorCode }).eq('id', 'system'),
     ]);
-    response.status(502).json({ error: 'Gmail could not send the email. The preview remains available for retry.' });
+    response.status(502).json({ error: message, errorCode, deliveryStatus });
   }
 }

@@ -266,10 +266,17 @@ export function UserRegistration() {
     setCodeUser(null);
   };
 
-  const startUserCodeFlow = async (user: ExternalUserAccess, outcome: 'DONE' | 'REJECTED', rejectUser = false) => {
+  // Capture a lookup failure immediately, even if the concurrent save fails first.
+  const loadCatalog = () => getEmailTemplateCatalog().then(
+    catalog => ({ catalog }), error => ({ error }),
+  );
+
+  const startUserCodeFlow = async (user: ExternalUserAccess, outcome: 'DONE' | 'REJECTED', rejectUser = false, lookup = loadCatalog()) => {
     setOpeningPreview(user.id);
     try {
-      const catalog = await getEmailTemplateCatalog();
+      const result = await lookup;
+      if ('error' in result) throw result.error;
+      const { catalog } = result;
       const portIds = companyPortIdsFor(user, outcome === 'DONE');
       if (!portIds.length) throw new Error(outcome === 'DONE'
         ? 'Register the linked company before previewing or sending its acceptance email.'
@@ -324,8 +331,9 @@ export function UserRegistration() {
       await startUserCodeFlow(user, 'REJECTED', true);
       return;
     }
+    const lookup = status === 'DONE' ? loadCatalog() : null;
     const saved = await updateUser(user, { status });
-    if (saved?.status === 'DONE' && companyPortIdsFor(saved, true).length) await openPreview(saved);
+    if (lookup && saved?.status === 'DONE' && companyPortIdsFor(saved, true).length) await startUserCodeFlow(saved, 'DONE', false, lookup);
   };
 
   const saveUserDetails = async (event: React.FormEvent) => {
@@ -344,6 +352,7 @@ export function UserRegistration() {
       return;
     }
     setSavingEdit(true);
+    const lookup = previousStatus !== 'DONE' && user.status === 'DONE' ? loadCatalog() : null;
     try {
       const saved = await updateExternalUserAccess(user.id, {
         username: user.username,
@@ -360,7 +369,7 @@ export function UserRegistration() {
       setUsers((current) => current.map((user) => user.id === saved.id ? { ...user, ...saved } : user));
       setEditingUser(null);
       notifySuccess('User details updated in the database.');
-      if (previousStatus !== 'DONE' && saved.status === 'DONE' && companyPortIdsFor(saved, true).length) await openPreview(saved);
+      if (lookup && saved.status === 'DONE' && companyPortIdsFor(saved, true).length) await startUserCodeFlow(saved, 'DONE', false, lookup);
     } catch (error) {
       notifyError(error instanceof Error ? error.message : 'Unable to update user details.');
     } finally {
@@ -385,12 +394,13 @@ export function UserRegistration() {
     catch (error) { notifyError(error instanceof Error ? error.message : 'Enter a valid recipient.'); return; }
     setSending(true);
     try {
-      await sendWelcomeEmail({ ...preview, recipient });
+      const { warning } = await sendWelcomeEmail({ ...preview, recipient });
       setUsers((current) => current.map((item) => item.id === previewUserId
         ? { ...item, email_status: 'SENT', email_sent: 1 }
         : item));
       setPreview(null);
-      notifySuccess('Registration email sent through Gmail.');
+      if (warning) notifyError(warning);
+      else notifySuccess('Registration email sent through Gmail.');
     } catch (error) {
       setUsers((current) => current.map((item) => item.id === previewUserId
         ? { ...item, email_status: 'FAILED', email_sent: 0 }

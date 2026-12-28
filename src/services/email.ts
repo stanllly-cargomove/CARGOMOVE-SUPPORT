@@ -154,7 +154,7 @@ export async function sendWelcomeEmail(preview: EmailPreview) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(preview),
   });
-  return parse<{ status: 'SENT'; sentAt: string; gmailMessageId: string }>(response);
+  return parse<{ status: 'SENT'; sentAt: string; gmailMessageId: string; warning?: string }>(response);
 }
 
 export async function generateSubmissionEmailPreview(submissionId: string, status: 'DONE' | 'REJECTED', templateId: string, portId: string) {

@@ -23,6 +23,7 @@ test('admin preview sends use edited recipients in Gmail and the log, with send 
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `
       export {default as send} from './server-handlers/email/send.ts';
+      export {default as preview} from './server-handlers/email/preview.ts';
       export {createPreviewToken,encryptRefreshToken} from './server-handlers/_email.ts';
     ` }, bundle: true, write: false, platform: 'node', format: 'cjs', packages: 'external', logLevel: 'silent',
     plugins: [{ name: 'offline-runtime', setup(builder) {
@@ -44,6 +45,7 @@ test('admin preview sends use edited recipients in Gmail and the log, with send 
   const session = { id: 'admin', email: 'admin@example.test', type: 'ADMIN', exp: Date.now() + 60_000 };
   const user = { id: 'user', email: 'mistyped@example.test', company_id: 'company', status: 'DONE', email_status: 'READY', email_sent: 0 };
   const template = { id: 'acceptance', name: 'Acceptance', active: true, trigger_status: 'DONE', registration_type: 'COMPANY',
+    recipient_template: '{{user.email}}', subject_template: 'Welcome', body_template: '<p>Welcome</p>',
     template_code: 'ACC001', version: 1, attachments: [] };
   const tables: Record<string, any[]> = {
     external_user_access: [user], email_templates: [template], email_logs: [],
@@ -57,6 +59,8 @@ test('admin preview sends use edited recipients in Gmail and the log, with send 
     let update: any, insert: any, single = false;
     const q = {
       select() { return this; },
+      order() { return this; }, limit() { return this; },
+      not(key: string, op: string, value: unknown) { assert.equal(op, 'is'); return this.neq(key, value); },
       eq(key: string, value: unknown) { filters.push(row => row[key] === value); return this; },
       neq(key: string, value: unknown) { filters.push(row => row[key] !== value); return this; },
       update(value: any) { update = value; return this; },
@@ -74,12 +78,18 @@ test('admin preview sends use edited recipients in Gmail and the log, with send 
   } } };
   (globalThis as any)[fixtureKey] = fixture;
   const delivered: string[] = [];
-  let failDelivery = false;
+  let failureStatus = 0;
+  let revoked = false;
+  let attachmentBody = 'pdf';
   context.mock.method(globalThis, 'fetch', async (url: any, init: any) => {
+    if (String(url).startsWith('https://database.example.test/storage/')) {
+      return new Response(attachmentBody, { headers: { 'content-encoding': 'gzip', 'content-length': '23' } });
+    }
+    if (revoked && String(url) === 'https://oauth2.googleapis.com/token') return Response.json({ error: 'invalid_grant' }, { status: 400 });
     if (String(url) === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 'offline-access' });
     assert.equal(String(url), 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send', 'All external traffic is intercepted');
     delivered.push(Buffer.from(JSON.parse(init.body).raw, 'base64url').toString('utf8'));
-    return failDelivery ? Response.json({ error: { status: 'OFFLINE_FAILURE' } }, { status: 503 }) : Response.json({ id: 'offline-message' });
+    return failureStatus ? Response.json({ error: { status: 'OFFLINE_FAILURE' } }, { status: failureStatus }) : Response.json({ id: 'offline-message' });
   });
   const token = createPreviewToken(session, user, template, 'port');
   const call = async (recipient: unknown, previewToken = token) => {
@@ -88,6 +98,15 @@ test('admin preview sends use edited recipients in Gmail and the log, with send 
     return res;
   };
   try {
+    const preview = async () => {
+      const res = { code: 200, body: null as any, setHeader() {}, status(code: number) { this.code = code; return this; }, json(body: any) { this.body = body; } };
+      await module.exports.preview({ method: 'POST', body: { userId: user.id, templateId: template.id, portId: 'port' } }, res);
+      return res;
+    };
+    assert.equal((await preview()).body.recipient, user.email);
+    tables.email_template_ports[0].port_id = 'different';
+    assert.equal((await preview()).code, 409);
+    tables.email_template_ports[0].port_id = 'port';
     fixture.session = null;
     assert.equal((await call('corrected@example.test')).code, 401);
     fixture.session = { ...session, type: 'USER' };
@@ -108,6 +127,7 @@ test('admin preview sends use edited recipients in Gmail and the log, with send 
     assert.equal((await call('corrected@example.test')).code, 409);
     template.version = 1;
     tables.registration_submissions[0].status = 'PENDING';
+    assert.equal((await preview()).code, 409);
     assert.equal((await call('corrected@example.test')).code, 409);
     tables.registration_submissions[0].status = 'DONE';
     user.email_status = 'SENDING';
@@ -129,11 +149,30 @@ test('admin preview sends use edited recipients in Gmail and the log, with send 
       assert.equal(user.email_status, 'SENT'); assert.equal(user.email_sent, 1);
       assert.equal(user.email, 'mistyped@example.test', 'Sending must not change saved account details');
     }
-    failDelivery = true;
-    assert.equal((await call('retry@example.test')).code, 502);
+    failureStatus = 429;
+    const rejected = await call('retry@example.test');
+    assert.equal(rejected.body.errorCode, 'GMAIL_HTTP_429');
+    assert.equal(rejected.body.deliveryStatus, 'NOT_SENT');
+    failureStatus = 503;
+    const uncertain = await call('retry@example.test');
+    assert.equal(uncertain.code, 502);
+    assert.equal(uncertain.body.deliveryStatus, 'UNKNOWN');
+    assert.match(uncertain.body.error, /Check Gmail Sent/);
     assert.equal(tables.email_logs.at(-1).recipient, 'retry@example.test');
     assert.equal(tables.email_logs.at(-1).status, 'FAILED');
     assert.equal(user.email_status, 'FAILED');
+    failureStatus = 0;
+    revoked = true;
+    const attempts = delivered.length;
+    assert.equal((await call('retry@example.test')).body.errorCode, 'GMAIL_RECONNECT_REQUIRED');
+    revoked = false;
+    template.attachments.push({ path: 'acceptance/00000000-0000-0000-0000-000000000000.pdf', name: 'guide.pdf', size: 3, content_type: 'application/pdf' });
+    attachmentBody = 'changed';
+    assert.equal((await call('retry@example.test')).body.errorCode, 'ATTACHMENT_DOWNLOAD_FAILED');
+    assert.equal(delivered.length, attempts);
+    attachmentBody = 'pdf';
+    assert.equal((await call('retry@example.test')).code, 200);
+    assert.equal(delivered.length, attempts + 1);
   } finally {
     Object.keys(env).forEach((key, i) => { if (previous[i] === undefined) delete process.env[key]; else process.env[key] = previous[i]; });
     delete (globalThis as any)[fixtureKey];

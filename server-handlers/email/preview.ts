@@ -19,16 +19,13 @@ export default async function preview(request: any, response: any) {
   if (userResult.error) return response.status(502).json({ error: userResult.error.message });
   if (!userResult.data) return response.status(404).json({ error: 'User registration not found.' });
   if (!['DONE', 'REJECTED'].includes(userResult.data.status)) return response.status(409).json({ error: 'Set the user registration status to DONE or REJECTED before previewing the email.' });
-  if (userResult.data.status === 'DONE' || (userResult.data.status === 'REJECTED' && templateId)) {
+  const needsCompany = userResult.data.status === 'DONE' || Boolean(templateId);
+  let companyQuery;
+  if (needsCompany) {
     if (!userResult.data.company_id) return response.status(409).json({ error: 'This user has no linked Company Registration.' });
-    let companyQuery = client.from('registration_submissions').select('port_id')
+    companyQuery = client.from('registration_submissions').select('port_id')
       .eq('company_id', userResult.data.company_id).eq('registration_type', 'COMPANY');
     if (userResult.data.status === 'DONE') companyQuery = companyQuery.eq('status', 'DONE');
-    const companyResult = await companyQuery;
-    if (companyResult.error) return response.status(502).json({ error: companyResult.error.message });
-    if (!companyResult.data?.length) return response.status(409).json({ error: userResult.data.status === 'DONE' ? 'Register the linked company before previewing the acceptance email.' : 'This user has no linked Company Registration port for a rejection code.' });
-    const companyPortIds = companyResult.data.map((submission: { port_id: string }) => ['jh-pg-ics', 'jh-pg-depot'].includes(submission.port_id) ? 'johor-port' : submission.port_id);
-    if ((userResult.data.status === 'DONE' && !templateId) || !portId || !companyPortIds.includes(portId)) return response.status(409).json({ error: userResult.data.status === 'DONE' ? 'Select an acceptance code assigned to a registered company port.' : 'Select a rejection code assigned to the linked company port.' });
   }
   let templateQuery = client.from('email_templates').select('*').eq('active', true).eq('trigger_status', userResult.data.status);
   if (templateId) {
@@ -41,18 +38,25 @@ export default async function preview(request: any, response: any) {
       templateQuery = templateQuery.eq('rejection_reason', userResult.data.rejection_reason);
     }
   }
-  const templateResult = await templateQuery.order('updated_at', { ascending: false }).limit(1).maybeSingle();
+  const [templateResult, companyResult, assignment] = await Promise.all([
+    templateQuery.order('updated_at', { ascending: false }).limit(1).maybeSingle(),
+    companyQuery,
+    templateId ? client.from('email_template_ports').select('port_id').eq('template_id', templateId).eq('port_id', portId).maybeSingle() : null,
+  ]);
+  if (needsCompany) {
+    if (companyResult.error) return response.status(502).json({ error: companyResult.error.message });
+    if (!companyResult.data?.length) return response.status(409).json({ error: userResult.data.status === 'DONE' ? 'Register the linked company before previewing the acceptance email.' : 'This user has no linked Company Registration port for a rejection code.' });
+    const companyPortIds = companyResult.data.map((submission: { port_id: string }) => ['jh-pg-ics', 'jh-pg-depot'].includes(submission.port_id) ? 'johor-port' : submission.port_id);
+    if ((userResult.data.status === 'DONE' && !templateId) || !portId || !companyPortIds.includes(portId)) return response.status(409).json({ error: userResult.data.status === 'DONE' ? 'Select an acceptance code assigned to a registered company port.' : 'Select a rejection code assigned to the linked company port.' });
+  }
   if (templateResult.error) return response.status(502).json({ error: templateResult.error.message });
   if (!templateResult.data) return response.status(409).json({ error: `No active ${userResult.data.status.toLowerCase()} email template is configured for this selection.` });
   if (!isEmailTemplateForRegistration(templateResult.data, 'COMPANY')) return response.status(409).json({ error: 'Select a company acceptance or rejection code for User Registration.' });
   if (userResult.data.status === 'REJECTED' && templateResult.data.rejection_reason && templateResult.data.rejection_reason !== userResult.data.rejection_reason) {
     return response.status(409).json({ error: 'This rejection code does not match the selected rejection reason.' });
   }
-  if (templateId) {
-    const { data: assigned, error: assignmentError } = await client.from('email_template_ports').select('port_id').eq('template_id', templateId).eq('port_id', portId).maybeSingle();
-    if (assignmentError) return response.status(502).json({ error: assignmentError.message });
-    if (!assigned) return response.status(409).json({ error: 'This code is not assigned to the selected port.' });
-  }
+  if (assignment?.error) return response.status(502).json({ error: assignment.error.message });
+  if (templateId && !assignment?.data) return response.status(409).json({ error: 'This code is not assigned to the selected port.' });
 
   try {
     const rendered = renderWelcomeTemplate(templateResult.data, userResult.data);

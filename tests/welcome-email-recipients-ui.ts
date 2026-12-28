@@ -12,8 +12,11 @@ const bundle = await build({
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser', define: { 'process.env.NODE_ENV': '"test"' },
   plugins: [{ name: 'offline-user-data', setup(builder) {
     builder.onLoad({ filter: /[\\/]services[\\/]auth\.ts$/ }, () => ({ contents: `
-      export async function getExternalUserAccess(){return [{id:'user',username:'fixture-user',email:'mistyped@example.test',company_id:'company',company_name:'Fixture Company',status:'DONE',email_status:'READY',created_at:'2026-01-01'}];}
-      export async function updateExternalUserAccess(){throw new Error('Account changes are forbidden in this test');}
+      export async function getExternalUserAccess(){return [{id:'user',username:'fixture-user',email:'mistyped@example.test',company_id:'company',company_name:'Fixture Company',status:'PENDING',email_status:'READY',created_at:'2026-01-01'}];}
+      export async function updateExternalUserAccess(id, changes){
+        await new Promise(resolve => window.finishSave = resolve);
+        return {...(await getExternalUserAccess())[0], ...changes};
+      }
     `, loader: 'js' }));
     builder.onLoad({ filter: /[\\/]services[\\/]storage\.ts$/ }, () => ({ contents: `
       export function getSubmissions(){return [{company_id:'company',registration_type:'COMPANY',port_id:'port',status:'DONE'}];}
@@ -51,13 +54,20 @@ try {
       return route.fulfill({ contentType: 'text/html', body: `<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles.css"><div id="root"></div><script>${bundle.outputFiles[0].text}</script>` });
     });
     await page.goto('https://recipients.test');
-    await page.getByRole('tab', { name: /Closed \/ Done/ }).click();
+    const catalog = page.waitForResponse('**/api/email/templates');
+    let previews = 0;
+    page.on('request', request => { if (request.url().endsWith('/api/email/preview')) previews++; });
+    await page.getByLabel('Status for fixture-user', { exact: true }).filter({ visible: true }).selectOption('DONE');
+    await catalog;
+    assert.equal(previews, 0, 'Preview waits for a successful status save');
+    await page.evaluate(() => (window as any).finishSave());
+    await page.getByRole('dialog', { name: 'Email Preview', exact: true }).waitFor();
+    assert.equal(previews, 1);
     const open = async () => {
       await page.getByRole('button', { name: 'Actions for fixture-user', exact: true }).filter({ visible: true }).click();
       await page.getByRole('menuitem', { name: 'Resend Email', exact: true }).click();
       await page.getByRole('dialog', { name: 'Email Preview', exact: true }).waitFor();
     };
-    await open();
     const dialog = page.getByRole('dialog', { name: 'Email Preview', exact: true });
     const to = dialog.getByRole('textbox', { name: 'To', exact: true });
     const send = dialog.getByRole('button', { name: 'Send Email', exact: true });
@@ -87,6 +97,7 @@ try {
     release(); gate = null;
     await dialog.waitFor({ state: 'detached' });
     assert.equal(sends.length, 2); assert.equal(sends[1].recipient, 'added@example.test');
+    await page.getByRole('tab', { name: /Closed \/ Done/ }).click();
     await open();
     assert.equal(await to.inputValue(), 'mistyped@example.test', 'A new preview uses the saved account email');
     await to.fill('cancelled@example.test');
