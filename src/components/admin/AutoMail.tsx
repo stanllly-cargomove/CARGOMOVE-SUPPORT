@@ -5,7 +5,7 @@ import { AutoMailLearning } from './AutoMailLearning';
 import toast from 'react-hot-toast';
 import { AutoMailSnackbar, AutoMailSnackbarArea } from './AutoMailSnackbar';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { cachedMail, peekMail, writeMail, expireMail, mailIsFresh, mailContacts, refreshMailThreads, MAIL_REFRESH_MS } from '../../services/autoMailCache';
+import { cachedMail, GmailConnectionError, peekMail, writeMail, expireMail, mailIsFresh, mailContacts, refreshMailThreads, MAIL_REFRESH_MS } from '../../services/autoMailCache';
 import { prepareMailForward } from '../../services/autoMailForward';
 import { startMailSend, subscribeMailSends, mailSendSnapshot, dismissMailSend, type ComposeDraft } from '../../services/autoMailSending';
 import { BookOpen, ExternalLink, MoreVertical, Settings, Reply, ReplyAll, Forward } from 'lucide-react';
@@ -94,7 +94,7 @@ export function AutoMail({ onOpenConfig, cacheScope = 'session', pollEnabled = t
   const [recipients,setRecipients]=useState({to:'',cc:'',bcc:''});
   const [files,setFiles]=useState<ReplyUpload[]>([]);
   const appendAnswer=(answer:string)=>{setBody(current=>current.trim()?current+'\n\n'+answer:answer);setBodyHtml(current=>(current||(body.trim()?plainMailHtml(body):''))+plainMailHtml(answer));};
-  const [initialization, setInitialization] = useState(()=>({active:!mailInitialized(cacheScope),error:'',progress:initialMailProgress()}));
+  const [initialization, setInitialization] = useState(()=>({active:!mailInitialized(cacheScope),error:'',reconnect:false,progress:initialMailProgress()}));
   const [busy, setBusy] = useState(()=>initialList?'':'setup');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -119,7 +119,7 @@ export function AutoMail({ onOpenConfig, cacheScope = 'session', pollEnabled = t
     const saved=peekMail<{threads:Summary[];nextPageToken:string|null}>(cacheScope,listPath(),known?.connectionVersion||known?.mailbox||'');
     setBusy(saved||!mailboxFolder&&known?'':'setup'); setError(''); setNotice(''); setThread(null); setBody(''); setBodyHtml(''); setFiles([]); setThreads(saved?.threads||[]); setNextPage(saved?.nextPageToken||null); setAiDraftId(null); setLastDeliveryId(null); setLearningQueued(false);
     let warming = !mailInitialized(cacheScope);
-    void initializeMail<Status>(cacheScope, progress => { if (!cancelled) { warming=true; setInitialization({active:true,error:'',progress}); } }).then(async ({status:result,revalidate}) => {
+    void initializeMail<Status>(cacheScope, progress => { if (!cancelled) { warming=true; setInitialization({active:true,error:'',reconnect:false,progress}); } }).then(async ({status:result,revalidate}) => {
       if (cancelled) return;
       setStatus(result);
       setInitialization(current=>({...current,active:false,error:''}));
@@ -129,7 +129,11 @@ export function AutoMail({ onOpenConfig, cacheScope = 'session', pollEnabled = t
         const inbox = revalidate || !mailIsFresh(cacheScope,listPath(),context) ? await refreshMailThreads<Summary>(cacheScope,listPath(),context) : await cachedMail<{ threads: Summary[]; nextPageToken: string | null }>(cacheScope,listPath(),{context});
         if (!cancelled) { setThreads(inbox.threads); setNextPage(inbox.nextPageToken); }
       }
-    }).catch(reason => { if (!cancelled) { if(warming)setInitialization(current=>({...current,active:true,error:reason.message}));else setError(reason.message); } })
+    }).catch(reason => {
+      if (cancelled) return;
+      if (warming) setInitialization(current=>({...current,active:true,error:reason.message,reconnect:reason instanceof GmailConnectionError}));
+      else setError(reason.message);
+    })
       .finally(() => { if (!cancelled) setBusy(''); });
     return () => { cancelled=true; threadRequest.current++; };
   }, [attempt, folder, query, cacheScope]);
@@ -305,7 +309,8 @@ export function AutoMail({ onOpenConfig, cacheScope = 'session', pollEnabled = t
       {status?.mailboxConnected && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void connect(); }} className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50">Reconnect Gmail</button>}
       </div>}</div><GoogleConnectionButton size="compact" email={status?.mailboxConnected ? status.mailbox || '' : ''} connecting={busy === 'connect' || refreshing} connectedAction="refresh" disabled={chromeBusy || (!initialization.active && (status?.state !== 'READY' || !status.oauthReady))} onConnect={() => {if(initialization.active){setAttempt(value=>value+1);return;}void (status?.mailboxConnected ? refreshMailbox() : connect());}} /></div>;
 
-  if (initialization.active) return <AutoMailInitialization progress={initialization.progress} error={initialization.error} onRetry={()=>setAttempt(value=>value+1)} />;
+  if (initialization.active) return <AutoMailInitialization progress={initialization.progress} error={error || initialization.error}
+    connecting={busy === 'connect'} onReconnect={initialization.reconnect ? connect : undefined} onRetry={()=>setAttempt(value=>value+1)} />;
 
   return <>{signaturePage&&<AutoMailSignatures scope={cacheScope} mailbox={status?.mailbox||''} onBack={closeSignatures}/>}<section hidden={signaturePage} style={signaturePage?{display:'none'}:undefined} aria-label="Auto Mail" className="flex h-[calc(100dvh-48px)] min-h-[400px] w-full min-w-0 flex-col gap-2 pt-2">
     {!initialization.active && status?.state!=='READY'&&!status?.mailboxConnected && busy !== 'setup' && <div className="flex justify-end">{mailboxControls}</div>}

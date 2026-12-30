@@ -51,7 +51,7 @@ export async function initializeMail<T extends Readiness>(scope: string, report:
       }));
       if (current.cancelled) throw new Error('Your session ended. Sign in again.');
       const failure = results.find(result => result.status === 'rejected');
-      if (failure?.status === 'rejected') throw new Error(failure.reason instanceof Error ? failure.reason.message : 'Unable to initialize mail. Please retry.');
+      if (failure?.status === 'rejected') throw failure.reason instanceof Error ? failure.reason : new Error('Unable to initialize mail. Please retry.');
       const inbox=peekMail<{threads:{id:string}[]}>(scope,paths[0]!,context)?.threads||[];
       const sent=peekMail<{threads:{id:string}[]}>(scope,paths[1]!,context)?.threads||[];
       void warmRecentContent(scope,context,[...inbox.slice(0,8),...sent.slice(0,4)].map(item=>item.id)).catch(()=>{});

@@ -3,7 +3,9 @@ import { Check, AlertCircle } from 'lucide-react';
 import { AUTO_MAIL_VERSION } from '../../constants/versions';
 import type { MailInitializationProgress } from '../../services/autoMailInitialization';
 
-export function AutoMailInitialization({ progress, error, onRetry }: { progress: MailInitializationProgress; error: string; onRetry: () => void }) {
+export function AutoMailInitialization({ progress, error, onRetry, onReconnect, connecting }: {
+  progress: MailInitializationProgress; error: string; onRetry: () => void; onReconnect?: () => void; connecting?: boolean;
+}) {
   const gradient = useId();
   const [displayed, setDisplayed] = useState(0);
   const total = Math.max(1, progress.steps.length);
@@ -41,7 +43,13 @@ export function AutoMailInitialization({ progress, error, onRetry }: { progress:
           <span>{step.name}</span><span className="ml-auto text-xs text-slate-400">{step.state === 'unavailable' ? 'Not configured' : step.state === 'ready' ? 'Ready' : step.state === 'loading' ? 'Loading' : step.state === 'error' ? 'Retry needed' : 'Waiting'}</span>
         </li>)}
       </ul>
-      {error && <div className="mt-5"><p role="alert" className="text-sm text-red-700">{error}</p><button type="button" onClick={onRetry} className="mt-3 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700">Retry initialization</button></div>}
+      {error && <div className="mt-5">
+        <p role="alert" className="text-sm text-red-700">{error}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {onReconnect && <button type="button" disabled={connecting} onClick={onReconnect} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-50">{connecting ? 'Connecting…' : 'Reconnect Gmail'}</button>}
+          <button type="button" disabled={connecting} onClick={onRetry} className="rounded-lg border border-sky-600 px-4 py-2 text-sm font-medium text-sky-700 hover:bg-sky-50 disabled:opacity-50">Retry initialization</button>
+        </div>
+      </div>}
     </div>
   </section>;
 }

@@ -8,6 +8,24 @@ import { READ_SCOPE, SEND_SCOPE, gmailReply, gmailConnect, gmailCallback, gmailT
 import { decryptRefreshToken, encryptRefreshToken } from '../server-handlers/_email.js';
 import { decryptMailboxToken, encryptMailboxToken } from '../server-handlers/auto-mail/token-encryption.js';
 import { signSession } from '../api/_runtime.js';
+import { googleJson } from '../server-handlers/auto-mail/gmail.js';
+
+test('Auto Mail distinguishes revoked access from Gmail policy, quota and configuration failures', async () => {
+  const original = globalThis.fetch;
+  try {
+    for (const [reason, status, message] of [
+      ['invalid_grant', 409, /Reconnect Gmail/],
+      ['insufficientPermissions', 409, /read and send/],
+      ['domainPolicy', 403, /Workspace administrator/],
+      ['accessNotConfigured', 503, /Enable the Gmail API/],
+      ['userRateLimitExceeded', 429, /retry later/],
+    ] as const) {
+      const revoked = reason === 'invalid_grant';
+      globalThis.fetch = async () => Response.json({error: revoked ? reason : {errors:[{reason}]}}, {status: revoked ? 400 : 403});
+      await assert.rejects(googleJson('https://example.invalid', {body:new URLSearchParams({grant_type:'refresh_token'})}), {status, message});
+    }
+  } finally { globalThis.fetch = original; }
+});
 
 const environment = { AUTO_MAIL_ENABLED: 'true', AUTO_MAIL_SUPABASE_URL: 'https://development.supabase.co', AUTO_MAIL_SUPABASE_SERVICE_ROLE_KEY: 'test-key', SUPABASE_URL: 'https://primary.supabase.co' };
 
@@ -338,6 +356,8 @@ test('Gmail OAuth binds single-use state to the administrator, checks scopes and
     const auth = new URL(start.value.authorizationUrl);
     assert.equal(auth.searchParams.get('redirect_uri'), 'http://localhost:3000/api/auto-mail/callback');
     assert.equal(auth.searchParams.get('code_challenge_method'), 'S256');
+    const requested = auth.searchParams.get('scope')!.split(' ');
+    assert.ok(requested.includes(READ_SCOPE) && requested.includes(SEND_SCOPE));
     assert.equal(state.admin_id, actor);
     assert.notEqual(state.state_hash, auth.searchParams.get('state'));
     const query = { state: auth.searchParams.get('state'), code: 'fake-code' };

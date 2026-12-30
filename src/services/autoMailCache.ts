@@ -85,7 +85,11 @@ export async function cachedMail<T>(scope:string,path:string,options:{context?:s
     const response=await fetch(`/api/auto-mail/${url}`,{credentials:'include',cache:'no-store'});
     let result=await response.json().catch(()=>({}));
     if(response.status===401){clearMailSession();throw new Error('Your session expired. Sign in again.');}
-    if(!response.ok)throw new Error(result.error||'Unable to refresh Auto Mail.');
+    if (!response.ok) {
+      const message = result.error || 'Unable to refresh Auto Mail.';
+      if (response.status === 409 && path.startsWith('threads?')) throw new GmailConnectionError(message);
+      throw new Error(message);
+    }
     if(result.notModified&&current)result=current.value;
     if(started===generation)writeMail(scope,path,result,options.context);
     return result as T;
@@ -93,6 +97,8 @@ export async function cachedMail<T>(scope:string,path:string,options:{context?:s
   pending.set(id,task);
   try{return await task;}finally{if(pending.get(id)===task)pending.delete(id);}
 }
+
+export class GmailConnectionError extends Error {}
 
 // Revalidate every already-loaded page so a reload does not collapse a long list to page one.
 export async function refreshMailThreads<T extends {id:string}>(scope:string, path:string, context:string, options:{conditional?:boolean}={}) {

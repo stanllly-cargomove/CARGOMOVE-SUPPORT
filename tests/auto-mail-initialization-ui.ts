@@ -14,13 +14,20 @@ try {
     const page=await browser.newPage({viewport:{width,height:1000}});await page.clock.install();
     const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
     let statusGate=deferred();const inboxGate=deferred(),sentGate=deferred(),scheduleGate=deferred(),contentGate=deferred();
-    let version='v1',failScheduled=false,statuses=0,scheduled=0,contentReads=0;const lists:URL[]=[];
+    let version='v1',failScheduled=false,denied=false,connects=0,statuses=0,scheduled=0,contentReads=0;const lists:URL[]=[];
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.pathname==='/styles.css')return route.fulfill({contentType:'text/css',body:css});
       if(url.pathname.startsWith('/assets/'))return route.fulfill({path:'dist'+url.pathname});
       if(url.pathname==='/api/auto-mail/status'){statuses++;await statusGate.promise;return route.fulfill({json:{state:'READY',mailboxConnected:true,oauthReady:true,mailbox:'support@example.com',connectionVersion:version,composeReady:true,richRepliesReady:true,schedulerReady:true,canManageMail:true}});}
+      if(url.pathname==='/api/auto-mail/connect') {
+        assert.equal(route.request().method(),'POST');
+        if (++connects === 1) return route.fulfill({status:503,json:{error:'Cannot start Google authorization.'}});
+        return route.fulfill({json:{authorizationUrl:url.origin+'/mock-google'}});
+      }
+      if(url.pathname==='/mock-google')return route.fulfill({contentType:'text/html',body:'Google consent'});
       if(url.pathname==='/api/auto-mail/threads') {
+        if(denied)return route.fulfill({status:409,json:{error:'Gmail access was denied.'}});
         lists.push(url);await (url.searchParams.get('folder')==='sent'?sentGate:inboxGate).promise;
         const more=url.searchParams.has('pageToken');const sent=url.searchParams.get('folder')==='sent';
         return route.fulfill({json:{threads:[{id:`${sent?'sent-':'inbox-'}${more?'second':'first'}`,subject:more?'Older loaded email':sent?'Sent email':version==='v1'?'Cached inbox email':'New mailbox email',from:'Customer <customer@example.com>',to:'customer@example.com',snippet:'Stored mail',unread:false,timestamp:Date.now()}],nextPageToken:more?null:'page2'}});
@@ -88,11 +95,23 @@ try {
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('cargomove.auto-mail.v1')),null);
     failScheduled=true;await page.getByRole('button',{name:'Open Auto Mail',exact:true}).click();
     await page.getByRole('alert').filter({hasText:'Scheduled is temporarily unavailable.'}).waitFor();
+    const reconnect=page.getByRole('button',{name:'Reconnect Gmail',exact:true});
+    assert.equal(await reconnect.count(),0);
     assert.equal(await folders.count(),0);
     assert.equal(await loader.count(),1,'Startup stays visible with failed-step status and retry');const beforeRetry=lists.length;
     const paused=await progress.getAttribute('aria-valuenow');await page.clock.runFor(2000);assert.equal(await progress.getAttribute('aria-valuenow'),paused,'Errors pause simulated progress');
     failScheduled=false;await page.getByRole('button',{name:'Retry initialization',exact:true}).click();await page.getByRole('button',{name:/New mailbox email/}).waitFor();
     assert.equal(lists.length,beforeRetry,'Retry reuses successfully loaded folders');
+    await page.getByRole('button',{name:'Log out',exact:true}).click();
+    denied=true;
+    await page.getByRole('button',{name:'Open Auto Mail',exact:true}).click();
+    await page.getByRole('alert').filter({hasText:'Gmail access was denied.'}).waitFor();
+    assert.equal(connects,0);
+    await reconnect.click();
+    await page.getByRole('alert').filter({hasText:'Cannot start Google authorization.'}).waitFor();
+    await reconnect.click();
+    await page.waitForURL('**/mock-google');
+    assert.equal(connects,2);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(errors,[]);await page.close();
   }

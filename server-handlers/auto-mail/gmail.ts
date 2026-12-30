@@ -40,6 +40,19 @@ export function checkOrigin(request: any) {
 export async function googleJson(url: string, init: RequestInit = {}) {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
   const data = await response.json().catch(() => ({}));
+  if (response.status === 400 && data?.error === 'invalid_grant' && init.body instanceof URLSearchParams && init.body.get('grant_type') === 'refresh_token') {
+    throw new MailError(409, 'Gmail authorization expired or was revoked. Reconnect Gmail to renew access.');
+  }
+  if (response.status === 403) {
+    const reason = data?.error?.errors?.[0]?.reason;
+    if (['rateLimitExceeded', 'userRateLimitExceeded', 'dailyLimitExceeded'].includes(reason)) {
+      throw new MailError(429, 'Gmail request limit reached. Please retry later.');
+    }
+    if (reason === 'domainPolicy') throw new MailError(403, 'Google Workspace policy blocks Gmail access. Contact your Workspace administrator.');
+    if (reason === 'accessNotConfigured' || data?.error?.details?.some?.((detail: any) => detail.reason === 'SERVICE_DISABLED')) {
+      throw new MailError(503, 'Enable the Gmail API in the Google Cloud project used by Auto Mail, then retry.');
+    }
+  }
   if (!response.ok) throw new MailError(response.status === 401 || response.status === 403 ? 409 : 502,
     response.status === 401 || response.status === 403 ? 'Gmail access was denied. Check Gmail API access and reconnect with both read and send permissions.' : 'Gmail could not complete the request. Try again.');
   return data;
