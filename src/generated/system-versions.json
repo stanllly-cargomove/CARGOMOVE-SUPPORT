@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.17.3",
-  "updatedAt": "2026-12-28T10:33:49.661Z",
+  "version": "1.17.4",
+  "updatedAt": "2026-12-30T08:03:21.680Z",
   "entries": [
     {
       "id": "account-settings",
@@ -11,9 +11,9 @@
         "src/components/admin/AdminLayout.tsx"
       ],
       "kind": "page",
-      "version": "1.5.8",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "2dd6b3aa1b583776204b5bc7030e48ff2e31bfa7869d938abec915c3f835b952"
+      "version": "1.5.9",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "02a80df9a76df3972f9cee4ac37ebbfb0640daea763ec279350dc652d9072637"
     },
     {
       "id": "admin",
@@ -23,9 +23,9 @@
         "src/components/admin/AdminLayout.tsx"
       ],
       "kind": "page",
-      "version": "1.5.8",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "6c4fc3e7a851c7f3b0c4a6c4ef63ab17ae475cb62804a2e8ca675bd60fdcc24e"
+      "version": "1.5.9",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "b808458f089562e38cc9524f78bd378df718aace99e464997f146eba1c350409"
     },
     {
       "id": "auto-email",
@@ -70,9 +70,9 @@
         "supabase/auto-mail",
         "api/mail.ts"
       ],
-      "version": "1.1.9",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "7ebe26c8d62f466da1bc60c2b4ae4172080d0809e1b64174bfcda5cbbb51091e"
+      "version": "1.2.0",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "5e67fe5140dfd3c58eb708708ee6147e1851078b18f54499cdd3ad0d2815133d"
     },
     {
       "id": "developer",
@@ -82,9 +82,9 @@
         "src/components/admin/AdminLayout.tsx"
       ],
       "kind": "page",
-      "version": "1.5.8",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "1161d95a15afa457cce0add591260a85a8d6dcbb7f6afa26a61e35e8f141df18"
+      "version": "1.5.9",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "89037350bb469073a9cd5425c30553e3a0c9c3bce8c0eea0b9d789fb35eb1ff7"
     },
     {
       "id": "northport",
@@ -107,9 +107,9 @@
         "src/components/admin/SubmissionsList.tsx"
       ],
       "kind": "page",
-      "version": "1.1.5",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "5e848172b2a155c891b9930e3e66ea509c3ecd1d8ba2fc3014d532461cb61f54"
+      "version": "1.1.6",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "2b74b3fbee59877e4609f97cc6172638a82f32a4698ae221ac7e392f6adacb90"
     },
     {
       "id": "queue-pending",
@@ -119,9 +119,9 @@
         "src/components/admin/SubmissionsList.tsx"
       ],
       "kind": "page",
-      "version": "1.1.5",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "461ce7ca362e1375df9ae0acabbcd7ecd8c328de46d405a1d3a31bb3bfea0fb6"
+      "version": "1.1.6",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "f4c689f4555be2a7f15e23481c6f9e6515c232df0f41f1894a7cd5511f82c938"
     },
     {
       "id": "queue-rejected",
@@ -131,9 +131,9 @@
         "src/components/admin/SubmissionsList.tsx"
       ],
       "kind": "page",
-      "version": "1.1.5",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "f6eab1ae2e750ebe6ceafe5f85f1ce4d9637c7fb76104a26c9b3c1ad72db5444"
+      "version": "1.1.6",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "402f0ea5299d6faa2c872e5c7aafd15f6ac024b96cc91153b71d60bdf49f0f1a"
     },
     {
       "id": "registration",
@@ -146,9 +146,9 @@
         "server-handlers/registration",
         "api/registration.ts"
       ],
-      "version": "1.2.3",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "48ec7c7f413b099575a97b6d62894e37ac150095d0bb4f23d403a4ea98718ca4"
+      "version": "1.2.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "519d89a0a7f36e4bc29a18e5e47b72b86c2b7be2e8d153b87deac790bf6c87c3"
     },
     {
       "id": "registration-company",
@@ -158,9 +158,9 @@
         "src/components/customer/forms/CompanyForm.tsx"
       ],
       "kind": "page",
-      "version": "1.1.3",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "dba2a41f36a91e1e6cb8968efed1e019843eb16eb4ae05c7a6c6934fd1955bb0"
+      "version": "1.1.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "9b0016ef8e20a93b40faf253bf122439df5b27bf6468ce3e152e09e96c623b59"
     },
     {
       "id": "registration-confirmation",
@@ -170,9 +170,9 @@
         "src/components/customer/ConfirmationScreen.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "89924447df56fdc7794bfd514080a4d802c8eba95719af062af353a135d278df"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "544ecf0dd13019060fa1ac6f1695039974fa5b8663c479a3519ab375c9c95eb0"
     },
     {
       "id": "registration-driver",
@@ -182,9 +182,9 @@
         "src/components/customer/forms/DriverForm.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "2ea434172dfe79af32b160a5ecb92aec946d103fd8c62fdb729351412a76dc80"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "2012812031e06d2f7432532e706c274bf3cf1661ea0065bd9cc2ba67507ecf41"
     },
     {
       "id": "registration-trailer",
@@ -194,9 +194,9 @@
         "src/components/customer/forms/TrailerForm.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "8fe968f517031f3a09ed29b0d7b8a54673b5988584cd4b1fd61214c667a6e32e"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "d32e570fa640793f199aa306565a750a5f4ac8d78ddf97d87d724b9168b0fecb"
     },
     {
       "id": "registration-useraccess",
@@ -218,9 +218,9 @@
         "src/components/customer/forms/VehicleForm.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "6dbbcfba08bb13028d20190d416930044aaf2f45c97f87966eaf377d34b08210"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "fa435cad0804226395dd064124cd237224b10a39eefc758f1337dbcc6f9ff6c1"
     },
     {
       "id": "src/components/admin/AccountSettings.tsx",
@@ -230,9 +230,9 @@
         "src/components/admin/AccountSettings.tsx"
       ],
       "kind": "page",
-      "version": "1.1.1",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "7992cf2b78f532e9226839477e5c52e858373c0ed2efc8762306eff4653998e5"
+      "version": "1.1.2",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "8403e9a31f234eabcb119ccf72be083152554d9dc47e11a7f119ce10f13c17a9"
     },
     {
       "id": "src/components/admin/AdminDashboard.tsx",
@@ -242,9 +242,9 @@
         "src/components/admin/AdminDashboard.tsx"
       ],
       "kind": "page",
-      "version": "1.1.7",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "5040c0a9b1b4a04c64cefd3f6b9234e7463585ac05be73bf9e4115acee998957"
+      "version": "1.1.8",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "0a725024d21dac972a037df8147df85d3d4b6812eb54d153bce622130ee28858"
     },
     {
       "id": "src/components/admin/AdminUser.tsx",
@@ -254,9 +254,9 @@
         "src/components/admin/AdminUser.tsx"
       ],
       "kind": "page",
-      "version": "1.1.3",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "3975347b562c45eaeaecc07d742164c718f1f6445cc1394e3b0c38c94f14a56f"
+      "version": "1.1.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "0ba8cba1bbb04933f64e0b57f30729bc53fd76b4d3ab8aecaa9b64cd2f93f3a6"
     },
     {
       "id": "src/components/admin/AdminUserCreate.tsx",
@@ -266,9 +266,9 @@
         "src/components/admin/AdminUserCreate.tsx"
       ],
       "kind": "page",
-      "version": "1.1.3",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "785bb7529a635c02e14999b3a182f248a04e8f18ad06454bb9b0ee66c3874b5c"
+      "version": "1.1.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "845c7da59b7222cea9fe5073e54c6ffbc2aaaaeebe963e8f3e622944a50156d0"
     },
     {
       "id": "src/components/admin/AutoEmailConfig.tsx",
@@ -278,9 +278,9 @@
         "src/components/admin/AutoEmailConfig.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "4bdf6619ef180f908fccec5ed038b7da2dd457790683fd5198a4624343753e79"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "6fcae06aeb5c082efa446801a52026db50935f2f47820890aee02563473b5c29"
     },
     {
       "id": "src/components/admin/AutoMail.tsx",
@@ -290,9 +290,9 @@
         "src/components/admin/AutoMail.tsx"
       ],
       "kind": "page",
-      "version": "1.1.8",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "915f5a42395c1ed99153388ac3928937d7bcf7d709c8fb3a640170562c3bea02"
+      "version": "1.1.9",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "471913428a694c2439385fc11347b0ca06fe28405516c498b03cc0208b704976"
     },
     {
       "id": "src/components/admin/AutoMailAttachments.tsx",
@@ -302,9 +302,9 @@
         "src/components/admin/AutoMailAttachments.tsx"
       ],
       "kind": "page",
-      "version": "1.0.3",
-      "updatedAt": "2026-10-26T17:16:04.794Z",
-      "fingerprint": "63292ccb08c6d5e346f1fee247ea2d147dace04ed1c177eb32d8a00492796315"
+      "version": "1.0.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "b92eff69f74f9f6c214101d9df5c226bb7ccaf6c600bb86fd05b22bb90d717fd"
     },
     {
       "id": "src/components/admin/AutoMailDrafts.tsx",
@@ -314,9 +314,9 @@
         "src/components/admin/AutoMailDrafts.tsx"
       ],
       "kind": "page",
-      "version": "1.0.3",
-      "updatedAt": "2026-10-26T17:16:04.794Z",
-      "fingerprint": "303e884b96824f48aad456525cede230d944f48b184c14d056ce7c329f09cdf6"
+      "version": "1.0.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "5278496ad0edf6441f8b542f0f62b13ea21145e804f1c1a2f8adbc7dc761056e"
     },
     {
       "id": "src/components/admin/AutoMailFormatPicker.tsx",
@@ -338,9 +338,9 @@
         "src/components/admin/AutoMailHtmlBody.tsx"
       ],
       "kind": "page",
-      "version": "1.0.3",
-      "updatedAt": "2026-10-26T17:16:04.794Z",
-      "fingerprint": "84c21a8182b5fe5102e7128f135d1dcfd62edfb4e411e9cb75e0e7df964106cd"
+      "version": "1.0.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "341fcd8f6285563c88768b658d56e215231a82e50fa2b57f35e0467c0a03393c"
     },
     {
       "id": "src/components/admin/AutoMailIncomingSettings.tsx",
@@ -350,9 +350,9 @@
         "src/components/admin/AutoMailIncomingSettings.tsx"
       ],
       "kind": "page",
-      "version": "1.1.0",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "45e5355d49dad26d7ebf24b913819b456182b6137e4fe27a9d1dca335f4f409b"
+      "version": "1.1.1",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "d2d56bc9484dac6a76010f6d066caf36daae1def60466bd7e5adbbcfe6f82ceb"
     },
     {
       "id": "src/components/admin/AutoMailInitialization.tsx",
@@ -362,9 +362,9 @@
         "src/components/admin/AutoMailInitialization.tsx"
       ],
       "kind": "page",
-      "version": "1.0.4",
-      "updatedAt": "2026-10-26T17:16:04.794Z",
-      "fingerprint": "9575d03ea5996b38949c89c2899143224ca28717c1bd293d965e44ebf418a62b"
+      "version": "1.0.5",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "a6a10c19762b7ec3f570069ffb38cf54c0b4a6065e8813c5114d337c8bba9e2b"
     },
     {
       "id": "src/components/admin/AutoMailListTools.tsx",
@@ -398,9 +398,9 @@
         "src/components/admin/AutoMailPdfViewer.tsx"
       ],
       "kind": "page",
-      "version": "1.0.2",
-      "updatedAt": "2026-10-26T17:16:04.794Z",
-      "fingerprint": "e6ca00c26d6b73f27c0784302df228df802c97dedc9f2ede2d6f5c9a7c2921d7"
+      "version": "1.0.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "602ba36d2f015169f785a60d9405f42733e2c9cdcef8bce13689919aa51f3a9e"
     },
     {
       "id": "src/components/admin/AutoMailRecipientInput.tsx",
@@ -434,9 +434,9 @@
         "src/components/admin/AutoMailRelatedKnowledge.tsx"
       ],
       "kind": "page",
-      "version": "1.0.2",
-      "updatedAt": "2026-10-26T17:16:04.794Z",
-      "fingerprint": "4120e2d50cc1f39840ff4945ecfd20ab1a2baa101d8d0574fc7a1317d0ba0da9"
+      "version": "1.0.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "0253921552ea7b22a4736f338f662a49a9b803e3b5c1d82e5b6b4223a0d21ba7"
     },
     {
       "id": "src/components/admin/AutoMailScopePicker.tsx",
@@ -446,9 +446,9 @@
         "src/components/admin/AutoMailScopePicker.tsx"
       ],
       "kind": "page",
-      "version": "1.0.8",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "94629776c227a2f4ffe0f120dc8c01745a29aaacd394b07f84edf19cf5d70663"
+      "version": "1.0.9",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "991c862c6292d39085e37bbdeb16b71d34ad95a38ebc5799e066051be7dc21ac"
     },
     {
       "id": "src/components/admin/AutoMailSettingsUi.tsx",
@@ -506,9 +506,9 @@
         "src/components/admin/AutoRegisterCm.tsx"
       ],
       "kind": "page",
-      "version": "1.0.8",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "cacb646ad1f4ea1558312cc1b31c26bc18a84e0c6b2b3b4a04a09af7e96b78a7"
+      "version": "1.0.9",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "977ae3d1c4e7e500db790f417d6349e4e2ac1109ac2dd43bee292fddcd207c45"
     },
     {
       "id": "src/components/admin/AutoRegisterScheduledIndicator.tsx",
@@ -542,9 +542,9 @@
         "src/components/admin/CompanyMaster.tsx"
       ],
       "kind": "page",
-      "version": "1.1.5",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "a9096737ac09d2019c82de959d371f92c74365a745be06cd937c8cd4034eaa61"
+      "version": "1.1.6",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "9e55ef287d31611057b3a5ea01b36beb8f9226eec7f85155c797f14037ec989b"
     },
     {
       "id": "src/components/admin/ContainerQueryError.tsx",
@@ -566,9 +566,9 @@
         "src/components/admin/DeveloperSettings.tsx"
       ],
       "kind": "page",
-      "version": "1.1.3",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "6a06611d92dce1510a6e0f673db49e7756dc4b7a86b8c062c43082c0c25a8cf1"
+      "version": "1.1.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "6ac6aff86337b70416fd1d9be2b1c252837e7192f339a68aaf18403a628aee4e"
     },
     {
       "id": "src/components/admin/EmailTemplateManager.tsx",
@@ -590,9 +590,9 @@
         "src/components/admin/ExcelExportCenter.tsx"
       ],
       "kind": "page",
-      "version": "1.1.3",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "cfba5b771cfa1fc9999c278e44c4ff8558fcd50c1df7de0c70673e8b73e8c2ab"
+      "version": "1.1.4",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "6bfa90e92ca374d2e84852e2baec4f1cdc52945d5405e443157263651358bd99"
     },
     {
       "id": "src/components/admin/GuidelineManager.tsx",
@@ -722,9 +722,9 @@
         "src/components/admin/PortDepotConfig.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "efb7f5aebcb7dfa142148837f79a0cf68ea24ebfb66c43e9488926223b4b5328"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "801882518f5957d785d3db7150af515ad6c7fb7fa91305661471edc570e5da25"
     },
     {
       "id": "src/components/admin/QueueCompanyName.tsx",
@@ -746,9 +746,9 @@
         "src/components/admin/RegistrationEditDialog.tsx"
       ],
       "kind": "page",
-      "version": "1.0.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "6c04b9a97c3870e2ea3d316ddc5ad28c17c47fa91cffc06e87a6dcd9a6e22fae"
+      "version": "1.0.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "26029fc0ad35ed17b22648aa68847a0f873af2203afa673c28d1f376d2cdcac5"
     },
     {
       "id": "src/components/admin/RegistrationReference.tsx",
@@ -758,9 +758,9 @@
         "src/components/admin/RegistrationReference.tsx"
       ],
       "kind": "page",
-      "version": "1.0.7",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "f2580618d83e98ef22ecb398679910affa1742da0941284a9f888c405f89bd40"
+      "version": "1.0.8",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "f12d919f1fd03f73d23749b91155e9030de068da29da4c464cabf2ad3f5637e6"
     },
     {
       "id": "src/components/admin/SchemaMappingInspector.tsx",
@@ -770,9 +770,9 @@
         "src/components/admin/SchemaMappingInspector.tsx"
       ],
       "kind": "page",
-      "version": "1.1.2",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "8900ada506a8bf94d681943a48ec975ec1004d82f40e387a2c535cb0f288b9e9"
+      "version": "1.1.3",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "0700cf49eaae090e10f37177d2bd9e580e69fe8d3a09816a878f96104211ef6b"
     },
     {
       "id": "src/components/admin/SystemVersion.tsx",
@@ -794,9 +794,9 @@
         "src/components/admin/UserRegistration.tsx"
       ],
       "kind": "page",
-      "version": "1.1.7",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "b749365b948c16a90c038ed9b4a31de146beb778d7af37f3dca4fe1e0b30c687"
+      "version": "1.1.8",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "136b52db2335aecf13a8455859d722ba2ca75fa7c4c646adff9974a5b1f5feb2"
     },
     {
       "id": "src/components/admin/WestportQuery.tsx",
@@ -830,9 +830,9 @@
         "src/components/auth/LoginPage.tsx"
       ],
       "kind": "page",
-      "version": "1.0.8",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "48a9350bb06ac4750fcbd402f22300191d33a74a000647cada92259cbdb2723e"
+      "version": "1.0.9",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "b2eef03e967653f7ba8dda42f48a697d1d1205821da4dd5a57ba860612495b0b"
     },
     {
       "id": "src/components/auth/PasswordResetPage.tsx",
@@ -878,9 +878,9 @@
         "src/components/customer/PortalLoginPage.tsx"
       ],
       "kind": "page",
-      "version": "1.1.5",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "b30b77585283ba8738b84b18ec23fd36c25ee755713b9a01a342bb98ccf9a7b9"
+      "version": "1.1.6",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "a1e0da6607018a47d5641de5773fce57ca99395f3bc1ecaef6968fa04224e972"
     },
     {
       "id": "src/components/customer/RegistrationPage.tsx",
@@ -890,9 +890,9 @@
         "src/components/customer/RegistrationPage.tsx"
       ],
       "kind": "page",
-      "version": "1.2.0",
-      "updatedAt": "2026-12-28T05:25:10.889Z",
-      "fingerprint": "f341fb14c1f54b074d6ca62ef9ce81c1d02ad32bf75dfb084737dc7c9ba310d2"
+      "version": "1.2.1",
+      "updatedAt": "2026-12-30T08:03:21.680Z",
+      "fingerprint": "a8143bc0f4b9f176932944872aa34f0ac3875f421f98ac9ac37c31699fd4a5d4"
     },
     {
       "id": "src/components/customer/TrackStatusPage.tsx",
@@ -952,7 +952,7 @@
     "server-handlers/auto-mail/configuration.ts": "6b1ac310e7251f1f9ce3501e249cb3770d4d6f12bb4a85dec7a87d29c95eea31",
     "server-handlers/auto-mail/delivery-receipt.ts": "41a29c17f46d0757acfb94a123ed7d17599553af6c30fe03f961bd9e0e137716",
     "server-handlers/auto-mail/file-storage.ts": "e01d9ae6429b4185c46db336fe64a0e13cbe2e4db31faa93f27f7e94708354c7",
-    "server-handlers/auto-mail/gmail.ts": "a26b1852f98c9308cccd4525abe19a026b8ba586a10541ae1de4ddd6adcf6f05",
+    "server-handlers/auto-mail/gmail.ts": "8cfad33f9d9bcebedd555a8df98e3a7765bd1062318443f653b5fc92c7d50116",
     "server-handlers/auto-mail/incoming-ai.ts": "75508f8180b2328bf4082fde6a3643d0cc4e48c0eaaa83defe4b7a36ec472ef1",
     "server-handlers/auto-mail/knowledge.ts": "1c00131e119107710a9d19706e2ec922894fb1eefd4c2b1b2ead64cf69d55ba2",
     "server-handlers/auto-mail/learning.ts": "8c8c6ee9897eec61c8342bf6ce28dab439e7715b6d0199049fe81c7316c72c40",
@@ -1040,7 +1040,7 @@
     "src/components/admin/AdminUserCreate.tsx": "8d314b35a609239dca04e94f2ad8268b5ebdf38e73bd4cfe94559e43d467bc3b",
     "src/components/admin/AssignIdModal.tsx": "72ae3d157ab747b349a55a01bb4b0f13dd36f0958eb6fe7565c539155064de0a",
     "src/components/admin/AutoEmailConfig.tsx": "875ebc0868836918a40427b107ca15057cd47e691af6e3c81f0fb0777d613305",
-    "src/components/admin/AutoMail.tsx": "0ea146b132e0948a6f75421f2da7e94f82c903a0691955319d49a7cd8f0c6c4d",
+    "src/components/admin/AutoMail.tsx": "7749c145840e480e4fcae434475b733e49fcb3a5ae5f52aa151c30d53d12b691",
     "src/components/admin/AutoMailAgentSettings.tsx": "c8ee5090876ddc99d356a8a4082e160a9134be9f36f62fc6b56dc6d40a89b202",
     "src/components/admin/AutoMailAiDraft.tsx": "a0459024085d9c28dbc0f82e71e06d1a973114c2660049d0f3f37a3f2265c652",
     "src/components/admin/AutoMailAiPreview.ts": "9e239c2dc5cfb1fe35669ca8060d9ee98934dcdbe7d01d86085d4277e7853465",
@@ -1050,7 +1050,7 @@
     "src/components/admin/AutoMailFormatPicker.tsx": "89063fcd0d22c5417176de604a126eb33d6ed74134d2e72b736838f1101f0491",
     "src/components/admin/AutoMailHtmlBody.tsx": "ae3eb2999b493876e6f05e2c7ff0020e46b830c0877930b12fef7b2c793d7224",
     "src/components/admin/AutoMailIncomingSettings.tsx": "feecbea109ec0180348d2471f8e5f8ca76c600a1fbdda5500cd50a637da6479d",
-    "src/components/admin/AutoMailInitialization.tsx": "e6a2129f97eb1dc9fd8394851593da3bfd4cf2210cfc9b8b894890d3ea3364fc",
+    "src/components/admin/AutoMailInitialization.tsx": "d73034f51a76f7f1599d0ef87090966bf43a03e7450ca620d6ccb6bc9710aa30",
     "src/components/admin/AutoMailKnowledge.tsx": "bdbf457279c2b2f9107ddb281e955a7330454ef927b05abfa95e8cdf52c02b6d",
     "src/components/admin/AutoMailLearning.tsx": "ebb0c0401ed4394496a72b1572a948db40034d3d5ddc2889c73ad6b50608a07b",
     "src/components/admin/AutoMailListTools.tsx": "37d940c1639c267525064908254eeabfbe1a51b0672f752c9679432fdfb0fdc7",
@@ -1140,12 +1140,12 @@
     "src/mammoth-browser.d.ts": "2e00349bdbb1a6c760d2d7ea1a73d5c4af74ff5b71e56a80630c41000ddf9a54",
     "src/services/auth.ts": "bea2edaa4e2ba497755a4a0acd16accf85f23d8efe05beeba882d548436ed879",
     "src/services/autoMailAttachments.ts": "da52b99a150ba0fcc6a0c97950864e5f834a783140cfda60eb9fdf3b384cd330",
-    "src/services/autoMailCache.ts": "45a0255100cd58c18a4f2523b48f74af4dfa47e2873802968cc217351fca903a",
+    "src/services/autoMailCache.ts": "04298ac40f38282ddb6e120d8c28ad741b7f9a8005c6cfeeb50cf374c8aa1467",
     "src/services/autoMailDocumentPreview.ts": "55e25dc08179bc7803292009fb3d3e4de369aeef30efa76f97b2dc77db087146",
     "src/services/autoMailDrafts.ts": "a056fbdad88bd57e54ed8ceb1bbde0e9e09d87b980626a4cf60a0ec69f2b18bc",
     "src/services/autoMailFormatting.ts": "486f01748b836fac2c7758ef941c01d15fad426d7ed7b020e460820291329323",
     "src/services/autoMailForward.ts": "da65ed037612f6710c71204dcfac69f9a38099754086c4fc44e42a9c29620a89",
-    "src/services/autoMailInitialization.ts": "22ff4bb5b1f68d03a3108350b50beab1781e6b862f88857513e08f64ac477afa",
+    "src/services/autoMailInitialization.ts": "1bc1f41d88c8232a8c56e815a317e04e64e71c91fc110293d9b167372ece641f",
     "src/services/autoMailKnowledge.ts": "f9468e089f3b37059ec4fe3246f7a79df783173161171c2d5dcd115cdfe8d614",
     "src/services/autoMailRecipients.ts": "3356e3434d1c63047c616c5b4e8b19e008e31d234b5214900ff7514534a543ef",
     "src/services/autoMailSending.ts": "6ba3944332b585b461f48430459ea6c2d57602edde88d18f150c5081bc0d84ed",
@@ -1274,6 +1274,345 @@
     "vite.config.ts": "167e03f4e2c3298d4e3cbe61c5c1f8712073bf15d56c63d992827e99d3b7601b"
   },
   "history": [
+    {
+      "sourceCommit": "984dc5f7575ecfca15a6a18f2d4c535cbd82a44e",
+      "pushedBy": "lumoratechent-beep",
+      "commits": [
+        {
+          "sha": "984dc5f7575ecfca15a6a18f2d4c535cbd82a44e",
+          "author": "cargomovemy",
+          "subject": "Allow Gmail reconnection when Auto Mail startup fails and clarify API errors"
+        }
+      ],
+      "authors": [
+        "cargomovemy"
+      ],
+      "version": "1.17.4",
+      "previousVersion": "1.17.3",
+      "date": "2026-12-30T08:03:21.680Z",
+      "summary": "Updated existing pages, tools or shared system files",
+      "files": [
+        "server-handlers/auto-mail/gmail.ts",
+        "src/components/admin/AutoMail.tsx",
+        "src/components/admin/AutoMailInitialization.tsx",
+        "src/services/autoMailCache.ts",
+        "src/services/autoMailInitialization.ts"
+      ],
+      "changes": [
+        {
+          "id": "account-settings",
+          "name": "Account Settings",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.5.8",
+          "to": "1.5.9"
+        },
+        {
+          "id": "admin",
+          "name": "Admin Page",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.5.8",
+          "to": "1.5.9"
+        },
+        {
+          "id": "auto-mail",
+          "name": "Auto Mail",
+          "kind": "tool",
+          "action": "updated",
+          "from": "1.1.9",
+          "to": "1.2.0"
+        },
+        {
+          "id": "developer",
+          "name": "Dev Page",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.5.8",
+          "to": "1.5.9"
+        },
+        {
+          "id": "queue-done",
+          "name": "Registration Queue / Closed / Done",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.5",
+          "to": "1.1.6"
+        },
+        {
+          "id": "queue-pending",
+          "name": "Registration Queue / Pending",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.5",
+          "to": "1.1.6"
+        },
+        {
+          "id": "queue-rejected",
+          "name": "Registration Queue / Rejected",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.5",
+          "to": "1.1.6"
+        },
+        {
+          "id": "registration",
+          "name": "Cargomove Registration",
+          "kind": "tool",
+          "action": "updated",
+          "from": "1.2.3",
+          "to": "1.2.4"
+        },
+        {
+          "id": "registration-company",
+          "name": "Company Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.3",
+          "to": "1.1.4"
+        },
+        {
+          "id": "registration-confirmation",
+          "name": "Registration Confirmation",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "registration-driver",
+          "name": "Driver Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "registration-trailer",
+          "name": "Trailer Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "registration-vehicle",
+          "name": "Vehicle Registration Form",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "src/components/admin/AccountSettings.tsx",
+          "name": "Account Settings",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.1",
+          "to": "1.1.2"
+        },
+        {
+          "id": "src/components/admin/AdminDashboard.tsx",
+          "name": "Registration Dashboard",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.7",
+          "to": "1.1.8"
+        },
+        {
+          "id": "src/components/admin/AdminUser.tsx",
+          "name": "Admin Users",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.3",
+          "to": "1.1.4"
+        },
+        {
+          "id": "src/components/admin/AdminUserCreate.tsx",
+          "name": "Create Admin User",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.3",
+          "to": "1.1.4"
+        },
+        {
+          "id": "src/components/admin/AutoEmailConfig.tsx",
+          "name": "Auto Email Config",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "src/components/admin/AutoMail.tsx",
+          "name": "Auto Mail",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.8",
+          "to": "1.1.9"
+        },
+        {
+          "id": "src/components/admin/AutoMailAttachments.tsx",
+          "name": "Auto Mail Attachments",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.3",
+          "to": "1.0.4"
+        },
+        {
+          "id": "src/components/admin/AutoMailDrafts.tsx",
+          "name": "Auto Mail Drafts",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.3",
+          "to": "1.0.4"
+        },
+        {
+          "id": "src/components/admin/AutoMailHtmlBody.tsx",
+          "name": "Auto Mail Html Body",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.3",
+          "to": "1.0.4"
+        },
+        {
+          "id": "src/components/admin/AutoMailIncomingSettings.tsx",
+          "name": "Auto Mail Incoming Settings",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.0",
+          "to": "1.1.1"
+        },
+        {
+          "id": "src/components/admin/AutoMailInitialization.tsx",
+          "name": "Auto Mail Initialization",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.4",
+          "to": "1.0.5"
+        },
+        {
+          "id": "src/components/admin/AutoMailPdfViewer.tsx",
+          "name": "Auto Mail Pdf Viewer",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.2",
+          "to": "1.0.3"
+        },
+        {
+          "id": "src/components/admin/AutoMailRelatedKnowledge.tsx",
+          "name": "Auto Mail Related Knowledge",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.2",
+          "to": "1.0.3"
+        },
+        {
+          "id": "src/components/admin/AutoMailScopePicker.tsx",
+          "name": "Auto Mail Scope Picker",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.8",
+          "to": "1.0.9"
+        },
+        {
+          "id": "src/components/admin/AutoRegisterCm.tsx",
+          "name": "Auto Register Cm",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.8",
+          "to": "1.0.9"
+        },
+        {
+          "id": "src/components/admin/CompanyMaster.tsx",
+          "name": "Company List",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.5",
+          "to": "1.1.6"
+        },
+        {
+          "id": "src/components/admin/DeveloperSettings.tsx",
+          "name": "Dev Setting",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.3",
+          "to": "1.1.4"
+        },
+        {
+          "id": "src/components/admin/ExcelExportCenter.tsx",
+          "name": "Excel Export",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.3",
+          "to": "1.1.4"
+        },
+        {
+          "id": "src/components/admin/PortDepotConfig.tsx",
+          "name": "Ports & Depots",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "src/components/admin/RegistrationEditDialog.tsx",
+          "name": "Registration Edit Dialog",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.2",
+          "to": "1.0.3"
+        },
+        {
+          "id": "src/components/admin/RegistrationReference.tsx",
+          "name": "Registration Reference",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.7",
+          "to": "1.0.8"
+        },
+        {
+          "id": "src/components/admin/SchemaMappingInspector.tsx",
+          "name": "Excel Mapping",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.2",
+          "to": "1.1.3"
+        },
+        {
+          "id": "src/components/admin/UserRegistration.tsx",
+          "name": "User Access Registration",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.7",
+          "to": "1.1.8"
+        },
+        {
+          "id": "src/components/auth/LoginPage.tsx",
+          "name": "Login Page",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.0.8",
+          "to": "1.0.9"
+        },
+        {
+          "id": "src/components/customer/PortalLoginPage.tsx",
+          "name": "Login",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.1.5",
+          "to": "1.1.6"
+        },
+        {
+          "id": "src/components/customer/RegistrationPage.tsx",
+          "name": "Registration",
+          "kind": "page",
+          "action": "updated",
+          "from": "1.2.0",
+          "to": "1.2.1"
+        }
+      ]
+    },
     {
       "sourceCommit": "c4bd5a9e6f5f0d975c7f05849b4dbb31ea8ab1c1",
       "pushedBy": "lumoratechent-beep",
